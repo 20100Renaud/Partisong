@@ -1,5 +1,9 @@
 const sqlite3 = require("sqlite3").verbose();
+const fs = require("fs");
 const path = require("path");
+
+const lyricsSeedPath = path.resolve(__dirname, "../../data/lyricsSeed.json");
+const lyricsSeed = JSON.parse(fs.readFileSync(lyricsSeedPath, "utf8"));
 
 const dbPath = path.resolve(__dirname, "../data/songs.db");
 
@@ -12,25 +16,6 @@ const db = new sqlite3.Database(dbPath, (err) => {
 });
 
 db.run("PRAGMA foreign_keys = ON");
-
-const lyricsSeed = [
-  {
-    progressionIndex: 0,
-    content: "Intro lyrics...",
-  },
-  {
-    progressionIndex: 1,
-    content: "First verse...",
-  },
-  {
-    progressionIndex: 2,
-    content: "Second verse...",
-  },
-  {
-    progressionIndex: 3,
-    content: "Bridge lyrics...",
-  },
-];
 
 const themes = [
   {
@@ -72,29 +57,40 @@ const themes = [
 
 const progressionSeed = [
   {
+    id: 1,
     label: "Intro",
     theme: "red",
     chords: ["C", "Em", "Am", "Gx2"],
   },
   {
-    label: "Verse 1",
+    id: 2,
+    label: "Couplet 1",
     theme: "yellow",
     chords: ["C", "Em", "Am", "G"],
   },
   {
-    label: "Verse 2",
+    id: 3,
+    label: "Couplet 2",
     theme: "green",
     chords: ["Dm", "G", "Am", "G"],
   },
   {
-    label: "Bridge",
+    id: 4,
+    label: "Refrain 1",
     theme: "blue",
     chords: ["Am", "Em", "Am", "Em"],
   },
   {
-    label: "Outro",
+    id: 5,
+    label: "Refrain 2",
     theme: "purple",
-    chords: ["Dm", "G", "G", "GG"],
+    chords: ["Dm", "G", "G", "Gx2"],
+  },
+  {
+    id: 6,
+    label: "Final",
+    theme: "purple",
+    chords: ["C", "Em", "Am", "Gx2"],
   },
 ];
 
@@ -171,7 +167,19 @@ function seedDatabase() {
 
             // LYRICS BLOCKS
             if (completed === progressionSeed.length) {
-              lyricsSeed.forEach((block, blockIndex) => {
+              lyricsSeed.forEach((block) => {
+                const progressionId = progressionIds.find(
+                  (id, index) =>
+                    progressionSeed[index].label === block.progression,
+                );
+
+                if (!progressionId) {
+                  console.warn(
+                    `No progression found for "${block.progression}"`,
+                  );
+                  return;
+                }
+
                 db.run(
                   `
                   INSERT INTO lyrics_blocks
@@ -185,18 +193,19 @@ function seedDatabase() {
                     display_label
                   )
                   VALUES (?, ?, ?, ?, ?, ?, ?)
-                `,
+                  `,
                   [
                     songId,
-                    progressionIds[block.progressionIndex],
+                    progressionId,
                     block.content,
-                    blockIndex,
-                    1,
-                    4,
-                    "short",
+                    block.position,
+                    block.show_chords,
+                    block.mb,
+                    block.display_label,
                   ],
                 );
               });
+
             }
           },
         );
