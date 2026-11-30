@@ -1,34 +1,83 @@
-# Partisong App
-- Backend : Node.js + Express
-- Frontend : Vite + React
-- Database : SQLite
-## Command
-### Backend server
+
+# Partisong
+
+Music composition and songwriting application.
+
+## Tech Stack
+
+- **Frontend:** React + Vite
+- **Backend:** Node.js + Express
+- **Database:** SQLite
+
+## Getting Started
+
+### Installation
+
+Install the dependencies:
+
 ```
-~/Partisong$ npm run server
+npm install
+cd server
+npm install
 ```
-- to see the json file:
+
+### Development
+
+Start both frontend and backend servers with a single command:
+
+```
+npm run dev
+```
+
+The application will be available at:
+
+- **Frontend:** http://localhost:5173
+- **Backend:** http://localhost:3001
+
+The backend uses Nodemon to automatically restart when server files change.
+
+To accès Json data:
 ```
 http://localhost:3001/api/songs
 ```
+## API Endpoints
 
-### Frontend server
+### Songs
+
+- `GET /api/songs` - Get all songs
+- `GET /api/songs/:id` - Get a specific song
+
+### Other endpoints
+
+- `/api/progressions`
+- `/api/chords`
+- `/api/lyrics-blocks`
+- `/api/groove`
+
+
+## Production Build
+
+Build the frontend:
+
 ```
-~/Partisong$ npm run dev
-```
-- to see the json file:
-```
-http://localhost:5173/api/songs
-http://localhost:5173/api/songs/Id // Change Id for details
+npm run build
 ```
 
-### Demo mode
+Preview the production build:
+
+```
+npm run preview
+```
+
+## Demo Mode
+
+Build the application in demo mode:
 
 ```
 VITE_DEMO_MODE=true npm run build
 npm run preview
 ```
 
-### Actions mode
+## Deployment
 
-`Push to build and deploy`
+Push to the repository to trigger the build and deployment process.
