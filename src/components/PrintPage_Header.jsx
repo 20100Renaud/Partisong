@@ -23,7 +23,7 @@ export default function Header({ song }) {
   const strumming = safeParse(song.groove?.strumming);
   const grooveGridCols =
     song.groove?.beats?.length === 4 ? "grid-cols-4" : "grid-cols-8";
-  const capoLineWidth = beats.length === 4 ? "w-6" : "w-14";
+  const capoLineWidth = beats.length === 4 ? "w-4" : "w-14";
 
   return (
     <section className="flex gap-6 items-stretch">
@@ -54,15 +54,18 @@ export default function Header({ song }) {
         <div className="flex border gap-4 justify-around rounded-lg shadow-lg shadow-zinc-500 w-fit p-3">
           <div className="flex flex-col items-center">
             {/* Capo */}
-            <div className="font-bold flex items-center justify-center">
-              <span className={`border-t-2 border-black ${capoLineWidth}`} />
+            {Number(song.capo) > 0 ? (
+              <div className="font-bold flex items-center justify-center">
+                <span className={`border-t-2 border-black ${capoLineWidth}`} />
 
-              <span className="border rounded-xl px-1 whitespace-nowrap">
-                Capo {song.capo}
-              </span>
+                <span className="border rounded-xl px-1 whitespace-nowrap">
+                  Capo {song.capo}
+                </span>
 
-              <span className={`border-t-2 border-black ${capoLineWidth}`} />
-            </div>
+                <span className={`border-t-2 border-black ${capoLineWidth}`} />
+              </div>
+            ) : (<p className="italic text-gray-300 text-sm">Pas de capo</p>)
+            }
 
             {/* Groove schema */}
             <div className="flex-1 flex items-center">
@@ -119,7 +122,7 @@ export default function Header({ song }) {
                         {row.label}
                       </div>
 
-                      <div className="grid grid-cols-4 text-center gap-2 border-b border-gray-300">
+                      <div className="grid grid-cols-4 text-left gap-3 border-b border-gray-300">
                         {row.chords.map((chord) => (
                           <div key={chord.id}>{chord.value}</div>
                         ))}
