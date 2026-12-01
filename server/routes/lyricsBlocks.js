@@ -3,21 +3,44 @@ const db = require("../database/db");
 
 router.patch("/:id", (req, res) => {
   const { id } = req.params;
-  const fields = req.body;
 
-  const keys = Object.keys(fields);
-  const values = Object.values(fields);
+  const allowedFields = [
+    "content",
+    "content_type",
+    "progression_id",
+    "show_chords",
+    "position",
+    "mb",
+    "display_label",
+  ];
 
-  const sql = `
-    UPDATE lyrics_blocks
-    SET ${keys.map((k) => `${k} = ?`).join(", ")}
-    WHERE id = ?
-  `;
+  const updates = [];
+  const values = [];
 
-  db.run(sql, [...values, id], function (err) {
-    if (err) return res.status(500).json(err);
-    res.json({ updated: this.changes });
-  });
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) {
+      updates.push(`${field} = ?`);
+      values.push(req.body[field]);
+    }
+  }
+
+  if (updates.length === 0) {
+    return res.status(400).json({
+      error: "No valid fields to update",
+    });
+  }
+
+  values.push(id);
+
+  db.run(
+    `UPDATE lyrics_blocks SET ${updates.join(", ")} WHERE id = ?`,
+    values,
+    function (err) {
+      if (err) return res.status(500).json(err);
+
+      res.json({ updated: this.changes });
+    },
+  );
 });
 
 router.post("/", (req, res) => {
@@ -25,6 +48,7 @@ router.post("/", (req, res) => {
     song_id,
     progression_id,
     content,
+    content_type = "text",
     show_chords,
     position,
     mb = 4,
@@ -33,14 +57,24 @@ router.post("/", (req, res) => {
 
   db.run(
     `
-    INSERT INTO lyrics_blocks
-    (song_id, progression_id, content, show_chords, position, mb, display_label)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    `,
+  INSERT INTO lyrics_blocks
+  (
+    song_id,
+    progression_id,
+    content,
+    content_type,
+    show_chords,
+    position,
+    mb,
+    display_label
+  )
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `,
     [
       song_id,
       progression_id,
       content,
+      content_type,
       show_chords,
       position,
       mb,
@@ -57,6 +91,7 @@ router.post("/", (req, res) => {
         song_id,
         progression_id,
         content,
+        content_type,
         show_chords,
         position,
         mb,

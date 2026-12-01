@@ -16,6 +16,8 @@ import {
   ListChevronsUpDown,
   ListChevronsDownUp,
   X,
+  FileText,
+  Guitar,
 } from "lucide-react";
 
 export default function LyricsBlockEditor({
@@ -37,6 +39,8 @@ export default function LyricsBlockEditor({
   canMoveDown,
 }) {
   const textareaRef = useRef(null);
+  const contentType = block.content_type || "text";
+  const isTab = contentType === "tab";
 
   const themeMap = Object.fromEntries(themes.map((t) => [t.name, t]));
   const theme = themeMap[progression?.theme] || themes[0];
@@ -60,6 +64,32 @@ export default function LyricsBlockEditor({
     textarea.style.height = "0px";
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [block.content, isOpen]);
+
+  // TOOGLE LYRICS/TAB
+  function toggleContentType() {
+    if (isTab) {
+      onUpdate(block.id, {
+        content_type: "text",
+      });
+    } else {
+      onUpdate(block.id, {
+        content_type: "tab",
+        content:
+          block.content?.trim() && block.content !== " "
+            ? block.content
+            : DEFAULT_TAB,
+      });
+    }
+  }
+
+  const DEFAULT_TAB = [
+    "  e|--------------------------------------------|",
+    "  B|--------------------------------------------|",
+    "  G|--------------------------------------------|",
+    "  D|--------------------------------------------|",
+    "  A|--------------------------------------------|",
+    "  E|--------------------------------------------|",
+  ].join("\n");
 
   // TEXT FORMATTING
   function wrapSelection(tag) {
@@ -241,21 +271,44 @@ export default function LyricsBlockEditor({
           <span className="shrink-0">
             {isOpen ? <ChevronDown /> : <ChevronRight />}
           </span>
+
           <span
             className={`
-                truncate
-                whitespace-nowrap overflow-hidden
-                transition-opacity duration-150
-                ${isOpen ? "opacity-0" : "opacity-100"}
-              `}
-            dangerouslySetInnerHTML={{
-              __html: sanitizeLyricsHtml(block.content),
-            }}
-          />
+              truncate whitespace-nowrap overflow-hidden
+              transition-opacity duration-150
+              ${isTab ? "font-mono" : ""}
+              ${isOpen ? "opacity-0" : "opacity-100"}
+            `}
+          >
+            {isTab ? (
+              block.content
+            ) : (
+              <span
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeLyricsHtml(block.content),
+                }}
+              />
+            )}
+          </span>
         </button>
 
         {/* BLOCK 2: Show chords + Mb */}
         <div className="flex gap-4">
+          {/* CONTENT TYPE */}
+          <button
+            type="button"
+            title={isTab ? "Passer en mode texte" : "Passer en mode tablature"}
+            onClick={toggleContentType}
+            className={`
+              flex items-center justify-center
+              w-7 h-7
+              cursor-pointer
+              transition-colors duration-150
+              ${isTab ? "text-green-400" : "text-purple-400 hover:text-purple-300"}
+            `}
+          >
+            {isTab ? <Guitar size={18} /> : <FileText size={18} />}
+          </button>
           <div className="flex">
             {/* CHORDS */}
             <div className="pt-1">
@@ -352,56 +405,66 @@ export default function LyricsBlockEditor({
                   onContentChange(block.id, e.target.value);
                 }}
                 onBlur={(e) => onContentBlur(block.id, e.target.value)}
-                className={`${ui.input} leading-tight py-2`}
-                rows={1}
+                wrap={isTab ? "off" : "soft"}
+                spellCheck={!isTab}
+                className={`
+                  ${ui.input}
+                  leading-tight
+                  py-2
+                  resize-none
+                  ${isTab ? "font-mono whitespace-pre overflow-x-auto" : ""}
+                `}
+                rows={isTab ? 8 : 1}
               />
             </div>
 
             {/* TEXT FORMATTING */}
-            <div className="flex w-fit items-center text-white h-6 mt-1 gap-2">
-              <Dropdown_Format
-                value={selectedFormat}
-                options={formatOptions}
-                onChange={onFormatChange}
-                onApply={() => wrapSelection(selectedFormat)}
-                getOptionValue={(option) => option.value}
-                renderValue={(format) => {
-                  const Icon = format?.icon;
-                  return Icon ? <Icon size={16} /> : null;
-                }}
-                renderOption={(format) => {
-                  const Icon = format.icon;
+            {!isTab && (
+              <div className="flex w-fit items-center text-white h-6 mt-1 gap-2">
+                <Dropdown_Format
+                  value={selectedFormat}
+                  options={formatOptions}
+                  onChange={onFormatChange}
+                  onApply={() => wrapSelection(selectedFormat)}
+                  getOptionValue={(option) => option.value}
+                  renderValue={(format) => {
+                    const Icon = format?.icon;
+                    return Icon ? <Icon size={16} /> : null;
+                  }}
+                  renderOption={(format) => {
+                    const Icon = format.icon;
 
-                  return (
-                    <>
-                      <Icon size={16} />
-                      <span>{format.label}</span>
-                    </>
-                  );
-                }}
-              />
+                    return (
+                      <>
+                        <Icon size={16} />
+                        <span>{format.label}</span>
+                      </>
+                    );
+                  }}
+                />
 
-              <button
-                type="button"
-                title="Supprimer la mise en forme sélectionnée"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  clearSelectionFormatting();
-                }}
-                className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
-              >
-                <RemoveFormatting size={16} />
-              </button>
+                <button
+                  type="button"
+                  title="Supprimer la mise en forme sélectionnée"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    clearSelectionFormatting();
+                  }}
+                  className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
+                >
+                  <RemoveFormatting size={16} />
+                </button>
 
-              <button
-                type="button"
-                title="Supprimer la mise en forme du block"
-                onClick={() => onRequestStrip(block.id)}
-                className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
-              >
-                <Eraser size={16} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  title="Supprimer la mise en forme du block"
+                  onClick={() => onRequestStrip(block.id)}
+                  className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
+                >
+                  <Eraser size={16} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

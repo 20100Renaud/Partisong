@@ -28,8 +28,7 @@ export default function LyricsBlock({ progression, block }) {
       ? `${first}${number}`
       : `\u00A0${first}\u00A0`;
 
-
-
+  const isTab = block.content_type === "tab";
 
   return (
     <div className="relative">
@@ -71,11 +70,27 @@ export default function LyricsBlock({ progression, block }) {
           </div>
         )}
 
-        {/* Lyrics */}
-        <div
-          className="text-sm whitespace-pre-wrap leading-5"
-          dangerouslySetInnerHTML={{ __html: block.content }}
-        />
+        {/* CONTENT */}
+        {isTab ? (
+          <pre
+            className="
+              text-xs
+              font-mono
+              leading-tight
+              whitespace-pre
+              overflow-x-auto
+              m-0
+              py-1
+            "
+          >
+            {block.content}
+          </pre>
+        ) : (
+          <div
+            className="text-sm whitespace-pre-wrap leading-5"
+            dangerouslySetInnerHTML={{ __html: block.content }}
+          />
+        )}
       </div>
     </div>
   );

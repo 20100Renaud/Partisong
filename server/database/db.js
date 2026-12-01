@@ -205,7 +205,6 @@ function seedDatabase() {
                   ],
                 );
               });
-
             }
           },
         );
@@ -254,6 +253,7 @@ db.serialize(() => {
       song_id INTEGER NOT NULL,
       progression_id INTEGER,
       content TEXT,
+      content_type TEXT DEFAULT 'text',
       position INTEGER,
       show_chords INTEGER DEFAULT 0,
       mb INTEGER DEFAULT 4,
@@ -281,12 +281,20 @@ db.serialize(() => {
       console.error(err);
     }
   });
+
+  db.run(
+    `ALTER TABLE lyrics_blocks ADD COLUMN content_type TEXT DEFAULT 'text'`,
+    (err) => {
+      if (err && !err.message.includes("duplicate column name")) {
+        console.error(err);
+      }
+    },
+  );
   
   db.get("SELECT COUNT(*) as count FROM songs", (err, row) => {
     if (row.count === 0) {
       seedDatabase();
     }
   });
-
 });
 module.exports = db;
