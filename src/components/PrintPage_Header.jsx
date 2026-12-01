@@ -21,32 +21,55 @@ export default function Header({ song }) {
   const beats = safeParse(song.groove?.beats);
   const pattern = safeParse(song.groove?.pattern);
   const strumming = safeParse(song.groove?.strumming);
+  const grooveGridCols =
+    song.groove?.beats?.length === 4 ? "grid-cols-4" : "grid-cols-8";
+  const capoLineWidth = beats.length === 4 ? "w-6" : "w-14";
 
   return (
-    <section className="flex gap-12">
-      {/* LEFT : Names */}
-      <div className="flex-1/3 text-shadow-lg ">
-        <h1 className="text-4xl font-bold">{song.title}</h1>
-        <p className="text-zinc-700 text-right mr-4">{song.artist}</p>
+    <section className="flex gap-6 items-stretch">
+      {/* LEFT : Names + Notes */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Title */}
+        <div className="text-shadow-lg">
+          <h1 className="text-4xl font-bold">{song.title}</h1>
+          <p className="text-zinc-700 text-right mr-4">{song.artist}</p>
+        </div>
+
+        {/* Notes */}
+        {song.notes?.trim() && (
+          <div className="relative mt-2 flex-1 border border-zinc-300 rounded-lg p-3 shadow-sm flex items-center justify-center">
+            <h2 className="absolute left-2 -top-2 border rounded-full bg-white text-xs font-bold text-zinc-500 px-2">
+              NOTES
+            </h2>
+
+            <p className="text-sm text-zinc-700 whitespace-pre-wrap text-center">
+              {song.notes}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* RIGHT : Helper */}
-      <div className="flex-2/3">
-        <div className="flex border gap-4 justify-around rounded-lg p-6 shadow-lg shadow-zinc-500">
-          <div className="flex flex-col ">
+      <div className="flex-none">
+        <div className="flex border gap-4 justify-around rounded-lg shadow-lg shadow-zinc-500 w-fit p-3">
+          <div className="flex flex-col items-center">
             {/* Capo */}
-            <div className="font-bold -translate-y-3 text-center px-2">
-              <span>⸻</span>
-              <span className="border rounded-xl px-1">Capo {song.capo}</span>
-              <span>⸻</span>
+            <div className="font-bold flex items-center justify-center">
+              <span className={`border-t-2 border-black ${capoLineWidth}`} />
+
+              <span className="border rounded-xl px-1 whitespace-nowrap">
+                Capo {song.capo}
+              </span>
+
+              <span className={`border-t-2 border-black ${capoLineWidth}`} />
             </div>
 
-            {/* Groove schema*/}
+            {/* Groove schema */}
             <div className="flex-1 flex items-center">
-              <div className="font-bold">
+              <div className="font-bold w-fit">
                 {/* beats */}
                 <div className="px-3">
-                  <div className="grid grid-cols-8 gap-2 text-center">
+                  <div className={`grid ${grooveGridCols} gap-2 text-center`}>
                     {beats.map((n) => (
                       <div key={n}>{n}</div>
                     ))}
@@ -55,7 +78,9 @@ export default function Header({ song }) {
 
                 {/* pattern */}
                 <div className="bg-black text-white rounded-lg px-3">
-                  <div className="grid grid-cols-8 gap-2 -mb-1 text-center">
+                  <div
+                    className={`grid ${grooveGridCols} gap-2 -mb-1 text-center`}
+                  >
                     {pattern.map((v, i) => (
                       <div key={i}>{v}</div>
                     ))}
@@ -64,7 +89,9 @@ export default function Header({ song }) {
 
                 {/* strumming */}
                 <div className="px-3">
-                  <div className="grid grid-cols-8 gap-2 text-xl text-center">
+                  <div
+                    className={`grid ${grooveGridCols} gap-2 text-xl text-center`}
+                  >
                     {strumming.map((v, i) => (
                       <div key={i}>{v}</div>
                     ))}
@@ -73,8 +100,9 @@ export default function Header({ song }) {
               </div>
             </div>
           </div>
+
           {/* Progression */}
-          <div className="space-y-0 text-left justify-items-start">
+          <div className="text-left justify-items-start">
             <section>
               {song.progressions
                 .filter((row) => !["Intro", "Final"].includes(row.label))
@@ -86,12 +114,12 @@ export default function Header({ song }) {
                       className="grid grid-cols-[100px_1fr] items-center"
                     >
                       <div
-                        className={`font-bold text-right mr-4 ${theme.textColor} cursor-pointer`}
+                        className={`font-bold text-right mr-2 ${theme.textColor}`}
                       >
                         {row.label}
                       </div>
 
-                      <div className="grid grid-cols-4 text-center gap-4">
+                      <div className="grid grid-cols-4 text-center gap-2 border-b border-gray-300">
                         {row.chords.map((chord) => (
                           <div key={chord.id}>{chord.value}</div>
                         ))}

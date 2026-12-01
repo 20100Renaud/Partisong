@@ -123,7 +123,7 @@ router.get("/:id", (req, res) => {
 // Update song
 router.patch("/:id", (req, res) => {
   const { id } = req.params;
-  const allowedFields = ["title", "artist", "capo"];
+  const allowedFields = ["title", "artist", "capo", "notes"];
 
   const updates = [];
   const values = [];

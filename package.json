@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"vite --open\" \"npm run dev --prefix server\"",
+    "dev": "node scripts/dev.js",
+    "client": "vite --open",
+    "server": "npm run dev --prefix server",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

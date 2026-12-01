@@ -221,6 +221,7 @@ db.serialize(() => {
       title TEXT NOT NULL,
       artist TEXT NOT NULL,
       capo INTEGER
+      notes TEXT DEFAULT ''
     )
   `);
 
@@ -275,6 +276,12 @@ db.serialize(() => {
     )
   `);
 
+  db.run(`ALTER TABLE songs ADD COLUMN notes TEXT DEFAULT ''`, (err) => {
+    if (err && !err.message.includes("duplicate column name")) {
+      console.error(err);
+    }
+  });
+  
   db.get("SELECT COUNT(*) as count FROM songs", (err, row) => {
     if (row.count === 0) {
       seedDatabase();

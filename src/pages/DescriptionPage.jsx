@@ -104,6 +104,26 @@ export default function DescriptionPage(props) {
     }
   }
 
+  // UPDATE NOTES
+  function updateNotes(value) {
+    setSong((prev) => ({
+      ...prev,
+      notes: value,
+    }));
+
+    if (DEMO_MODE) return;
+
+    fetch(`/api/songs/${song.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ notes: value }),
+    }).catch((error) => {
+      console.error("Erreur sauvegarde des notes :", error);
+    });
+  }
+
   // UPDATE PATTERN
   function updatePattern(index, value) {
     const pattern = [...song.groove.pattern];
@@ -478,6 +498,28 @@ export default function DescriptionPage(props) {
           + Ajouter une progression
         </button>
       </div>
+
+      {/* NOTES */}
+      <section className={`${ui.section} mt-6 space-y-3`}>
+        <h2 className="text-lg font-semibold text-white ">
+          Notes de la partition
+        </h2>
+
+        <textarea
+          value={song.notes ?? ""}
+          onChange={(e) => updateNotes(e.target.value)}
+          placeholder="Pour des accords atypiques par exemple."
+          rows={5}
+          className={`
+            ${ui.input}
+            w-full
+            min-h-32
+            resize-y
+            p-3
+            text-sm
+          `}
+        />
+      </section>
 
       {/* CONFIRMATION MODAL */}
       <ConfirmModal
