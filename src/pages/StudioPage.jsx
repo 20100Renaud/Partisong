@@ -7,7 +7,7 @@ import { House, MoveHorizontal, Maximize, ExternalLink } from "lucide-react";
 import { PAGE_WIDTH, PAGE_HEIGHT } from "../constants/page";
 import DemoBadge from "../components/DemoBadge";
 import { ui } from "../styles/styles";
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
 import { getSong, DEMO_MODE } from "../api";
 import jsPDF from "jspdf";
 
@@ -27,6 +27,13 @@ export default function StudioPage({ toggleFullscreen }) {
   const startY = useRef(0);
   const scrollLeft = useRef(0);
   const scrollTop = useRef(0);
+
+  const [bulkLyrics, setBulkLyrics] = useState("");
+  const [bulkProgressionId, setBulkProgressionId] = useState("");
+  const [bulkSelection, setBulkSelection] = useState({
+    start: 0,
+    end: 0,
+  });
 
   const FIT_MARGIN = 32;
   const DEMO_SPACE = 40;
@@ -62,23 +69,29 @@ export default function StudioPage({ toggleFullscreen }) {
   const exportPDF = async () => {
     if (!printRef.current) return;
 
-    const canvas = await html2canvas(printRef.current, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-    });
+    try {
+      const canvas = await html2canvas(printRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
 
-    const imgData = canvas.toDataURL("image/png");
+      const imgData = canvas.toDataURL("image/png");
 
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "px",
-      format: [PAGE_WIDTH, PAGE_HEIGHT],
-    });
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "px",
+        format: [PAGE_WIDTH, PAGE_HEIGHT],
+      });
 
-    pdf.addImage(imgData, "PNG", 0, 0, PAGE_WIDTH, PAGE_HEIGHT);
+      pdf.addImage(imgData, "PNG", 0, 0, PAGE_WIDTH, PAGE_HEIGHT);
 
-    pdf.save(`${song.artist} - ${song.title}.pdf`);
+      pdf.save(`${song.artist} - ${song.title}.pdf`);
+    } catch (error) {
+      console.error("Erreur export PDF :", error);
+      alert("Impossible de générer le PDF.");
+    }
   };
 
   // ZOOM
@@ -294,6 +307,12 @@ export default function StudioPage({ toggleFullscreen }) {
                     song={song}
                     setSong={setSong}
                     toggleFullscreen={toggleFullscreen}
+                    bulkLyrics={bulkLyrics}
+                    setBulkLyrics={setBulkLyrics}
+                    bulkProgressionId={bulkProgressionId}
+                    setBulkProgressionId={setBulkProgressionId}
+                    bulkSelection={bulkSelection}
+                    setBulkSelection={setBulkSelection}
                   />
                 )}
               </div>
@@ -413,6 +432,12 @@ export default function StudioPage({ toggleFullscreen }) {
                     song={song}
                     setSong={setSong}
                     toggleFullscreen={toggleFullscreen}
+                    bulkLyrics={bulkLyrics}
+                    setBulkLyrics={setBulkLyrics}
+                    bulkProgressionId={bulkProgressionId}
+                    setBulkProgressionId={setBulkProgressionId}
+                    bulkSelection={bulkSelection}
+                    setBulkSelection={setBulkSelection}
                   />
                 </div>
               </div>

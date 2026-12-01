@@ -34,3 +34,18 @@ mark {
   padding: 0 2px;
   border-radius: 4px;
 }
+
+.bulk-textarea::selection {
+  background: #9333ea;
+  color: white;
+}
+
+.bulk-textarea:focus {
+  outline: none;
+}
+
+/* Conserver un surlignage visible après perte du focus */
+.bulk-textarea:not(:focus)::selection {
+  background: #9333ea;
+  color: white;
+}

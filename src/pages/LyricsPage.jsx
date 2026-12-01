@@ -7,7 +7,8 @@ import { ui } from "../styles/styles";
 import { formatOptions } from "../constants/page";
 import { ConfirmModal } from "../components/Modal";
 import { motion } from "framer-motion";
-
+import Dropdown from "../components/Dropdown";
+import { ChevronUp, ChevronDown } from "lucide-react";
 
 export default function LyricsPage(props) {
   const [localSong, setLocalSong] = useState(null);
@@ -31,6 +32,18 @@ export default function LyricsPage(props) {
     from: "b",
     to: "u",
   });
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const bulkLyrics = props.bulkLyrics ?? "";
+  const setBulkLyrics = props.setBulkLyrics;
+  const [bulkCollapsed, setBulkCollapsed] = useState(true);
+  const bulkProgressionId = props.bulkProgressionId ?? "";
+  const setBulkProgressionId = props.setBulkProgressionId;
+
+  const bulkSelection = props.bulkSelection ?? {
+    start: 0,
+    end: 0,
+  };
+  const setBulkSelection = props.setBulkSelection;
 
   const [selectedFormat, setSelectedFormat] = useState("b");
 
@@ -45,6 +58,17 @@ export default function LyricsPage(props) {
     setOpenBlockId((prev) => (prev === blockId ? null : blockId));
   };
 
+  // Initialize the bulk (closed)
+  useEffect(() => {
+    setBulkCollapsed(!bulkLyrics);
+  }, []);
+
+  // Initialize the first progession
+  useEffect(() => {
+    if (song?.progressions?.length && !bulkProgressionId) {
+      setBulkProgressionId(String(song.progressions[0].id));
+    }
+  }, [song, bulkProgressionId]);
 
   // ADD BLOCK
   const allBlocks =
@@ -90,6 +114,85 @@ export default function LyricsPage(props) {
       }),
     }));
     setOpenBlockId(newBlock.id);
+  }
+
+  // CREATE BLOCK FROM BULK LYRICS
+  async function createBlockFromSelection() {
+    if (bulkLoading) return;
+
+    const { start, end } = bulkSelection;
+
+    if (start === end) return;
+
+    const selectedText = bulkLyrics.slice(start, end).trim();
+
+    if (!selectedText) return;
+
+    if (DEMO_MODE) return;
+
+    setBulkLoading(true);
+
+    try {
+      const response = await fetch("/api/lyrics-blocks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          song_id: song.id,
+          progression_id: bulkProgressionId
+            ? Number(bulkProgressionId)
+            : song.progressions?.[0]?.id || null,
+          content: selectedText,
+          show_chords: 0,
+          position: nextPosition,
+          mb: 4,
+        }),
+      });
+
+      const responseText = await response.text();
+
+      if (!response.ok) {
+        console.error("Erreur API :", response.status, responseText);
+        throw new Error(responseText || "Erreur API");
+      }
+
+      const newBlock = JSON.parse(responseText);
+
+      // ADD BLOCK TO SONG
+      setSong((prev) => ({
+        ...prev,
+        progressions: prev.progressions.map((p) => {
+          if (p.id === newBlock.progression_id) {
+            return {
+              ...p,
+              lyricsBlocks: [...(p.lyricsBlocks || []), newBlock],
+            };
+          }
+
+          return p;
+        }),
+      }));
+
+      // REMOVE SELECTED TEXT
+      const newLyrics = bulkLyrics.slice(0, start) + bulkLyrics.slice(end);
+
+      setBulkLyrics(newLyrics);
+
+      // RESET SELECTION
+      setBulkSelection({
+        start: 0,
+        end: 0,
+      });
+
+      // OPEN NEW BLOCK
+      setOpenBlockId(newBlock.id);
+    } catch (error) {
+      console.error("Erreur création block :", error);
+      alert("Impossible de créer le block. Les paroles ont été conservées.");
+    } finally {
+      setBulkLoading(false);
+    }
   }
 
   // UPDATE HELPER
@@ -349,10 +452,6 @@ export default function LyricsPage(props) {
     }
   }
 
-
-
-
-
   //
   //
   //
@@ -379,6 +478,92 @@ export default function LyricsPage(props) {
         onOpenReplaceConfirm={() => setReplaceConfirmOpen(true)}
         onClearFormatting={() => requestStrip(null)}
       />
+
+      {/* BULK LYRICS */}
+      <div className={`${ui.section} !py-2  mb-6`}>
+        {/* HEADER */}
+        <button
+          type="button"
+          onClick={() => setBulkCollapsed((prev) => !prev)}
+          className="flex items-center justify-between w-full text-white mb- cursor-pointer"
+        >
+          <h3 className="font-semibold">Découpage rapide des paroles</h3>
+
+          {bulkCollapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+        </button>
+
+        {/* CONTENT */}
+        {!bulkCollapsed && (
+          <>
+            <textarea
+              rows={4}
+              value={bulkLyrics}
+              onChange={(e) => setBulkLyrics(e.target.value)}
+              onSelect={(e) => {
+                setBulkSelection({
+                  start: e.target.selectionStart,
+                  end: e.target.selectionEnd,
+                });
+              }}
+              placeholder="Colle toutes les paroles de ta chanson ici..."
+              className={`${ui.input} mt-4 bulk-textarea w-full overflow-y-auto resize-y leading-relaxed`}
+            />
+
+            <div className="flex items-center justify-between gap-3 mt-3">
+              {/* COUNTER */}
+              <span className="text-xs text-white/50">
+                {bulkSelection.end > bulkSelection.start
+                  ? `${bulkSelection.end - bulkSelection.start} caractères sélectionnés`
+                  : `${bulkLyrics.length} caractères`}
+              </span>
+
+              {/* DESTINATION + CREATE */}
+              <div className="flex items-center gap-2">
+                <Dropdown
+                  value={bulkProgressionId}
+                  options={song.progressions}
+                  onChange={setBulkProgressionId}
+                  getOptionValue={(progression) => String(progression.id)}
+                  className="w-36"
+                  triggerClassName={`${ui.input} cursor-pointer text-left`}
+                  renderTrigger={({ selected, open }) => (
+                    <div className="flex items-center justify-between gap-2">
+                      <span>{selected?.label || "Destination"}</span>
+                      <span>
+                        {open ? (
+                          <ChevronDown size={20} />
+                        ) : (
+                          <ChevronUp size={20} />
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  renderOption={({ option, selected }) => (
+                    <div className={selected ? "text-purple-300" : ""}>
+                      {option.label}
+                    </div>
+                  )}
+                />
+
+                <button
+                  type="button"
+                  onClick={createBlockFromSelection}
+                  disabled={
+                    bulkLoading ||
+                    bulkSelection.start === bulkSelection.end ||
+                    !bulkLyrics
+                      .slice(bulkSelection.start, bulkSelection.end)
+                      .trim()
+                  }
+                  className={`${ui.button} px-10 py-2 whitespace-nowrap disabled:opacity-30 disabled:cursor-not-allowed`}
+                >
+                  {bulkLoading ? "Création..." : "+ Créer un block"}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
 
       {/* 2. ----------BLOCK LIST-------------- */}
       <div className={`${ui.section}`}>

@@ -17,6 +17,7 @@ const PrintPage = forwardRef(({ song, orderedBlocks = [], zoom = 1 }, ref) => {
     >
       <div
         ref={ref}
+        data-pdf-capture="true"
         className="bg-white border p-6 overflow-hidden flex flex-col"
         style={{
           width: `${PAGE_WIDTH}px`,

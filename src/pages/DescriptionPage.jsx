@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import { Trash2, ChevronUp, ChevronDown } from "lucide-react";
 import { styles, ui, themes } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
 import { getSong, DEMO_MODE } from "../api";
@@ -156,6 +156,71 @@ export default function DescriptionPage(props) {
     }));
   }
 
+  // MOVE PROGRESSION
+  async function moveProgression(progressionId, direction) {
+    const currentIndex = song.progressions.findIndex(
+      (p) => p.id === progressionId,
+    );
+
+    if (currentIndex === -1) return;
+
+    const targetIndex = currentIndex + direction;
+
+    if (targetIndex < 0 || targetIndex >= song.progressions.length) {
+      return;
+    }
+
+    const reordered = [...song.progressions];
+
+    [reordered[currentIndex], reordered[targetIndex]] = [
+      reordered[targetIndex],
+      reordered[currentIndex],
+    ];
+
+    const updates = reordered.map((progression, index) => ({
+      id: progression.id,
+      position: index,
+    }));
+
+    // OPTIMISTIC UPDATE
+    setSong((prev) => ({
+      ...prev,
+      progressions: prev.progressions
+        .map((progression) => {
+          const update = updates.find((u) => u.id === progression.id);
+
+          return update
+            ? { ...progression, position: update.position }
+            : progression;
+        })
+        .sort((a, b) => a.position - b.position),
+    }));
+
+    if (DEMO_MODE) return;
+
+    try {
+      const responses = await Promise.all(
+        updates.map((update) =>
+          fetch(`/api/progressions/${update.id}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              position: update.position,
+            }),
+          }),
+        ),
+      );
+
+      if (responses.some((response) => !response.ok)) {
+        throw new Error("Impossible de sauvegarder le nouvel ordre");
+      }
+    } catch (error) {
+      console.error("Erreur déplacement progression :", error);
+    }
+  }
+
   // SET BEATS
   function setBeats(n) {
     const currentGroove = song.groove;
@@ -252,14 +317,16 @@ export default function DescriptionPage(props) {
       />
 
       {/* 2. ------------PROGRESSIONS ------------*/}
-      <section className={`${ui.section} w-fit space-y-4 mt-6 mx-auto shadow-xl`}>
+      <section
+        className={`${ui.section} w-fit space-y-4 mt-6 mx-auto shadow-xl`}
+      >
         {song.progressions.map((progression, progIndex) => {
           const theme = getTheme(progression.theme);
           const isOpen = openThemeId === progression.id;
 
           return (
             <div
-              key={progIndex}
+              key={progression.id}
               className={`border rounded-2xl p-2 flex w-fit ${theme.borderColor} ${theme.bgColorDescription}`}
             >
               <div className="flex gap-2">
@@ -365,14 +432,35 @@ export default function DescriptionPage(props) {
                   ))}
                 </div>
 
-                {/* COL.2: DELETE BUTTON */}
-                <div className="flex text-purple-500">
+                {/* COL.2: MOVE + DELETE BUTTON */}
+                <div className="flex items-center gap-1 text-purple-500">
+                  {/* MOVE UP */}
+                  <button
+                    title="Monter la progression"
+                    onClick={() => moveProgression(progression.id, -1)}
+                    disabled={progIndex === 0}
+                    className="hover:text-purple-300 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <ChevronUp size={18} />
+                  </button>
+
+                  {/* MOVE DOWN */}
+                  <button
+                    title="Descendre la progression"
+                    onClick={() => moveProgression(progression.id, 1)}
+                    disabled={progIndex === song.progressions.length - 1}
+                    className="hover:text-purple-300 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <ChevronDown size={18} />
+                  </button>
+
+                  {/* DELETE */}
                   <button
                     title="Supprimer la progression définitivement"
                     onClick={() => requestDeleteProgression(progression.id)}
-                    className="hover:text-red-500 leading-none"
+                    className="hover:text-red-500 leading-none cursor-pointer"
                   >
-                    <Trash2 size={18} className="cursor-pointer" />
+                    <Trash2 size={18} />
                   </button>
                 </div>
               </div>

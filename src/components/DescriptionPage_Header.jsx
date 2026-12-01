@@ -92,7 +92,7 @@ export default function DescriptionPage_Header({
         className={`${ui.section} flex max-[650px]:flex-col gap-4 max-[650px]:gap-0 w-full justify-center`}
       >
         {/* COL 1: TITLE + ARTIST */}
-        <div className="flex flex-col max-[650px]:flex-row gap-2 justify-center">
+        <div className="flex flex-col flex-1 max-[650px]:flex-row gap-2 justify-between">
           {/* TITLE */}
           <div>
             <h3 className={styles.h3}>Titre</h3>
@@ -101,7 +101,7 @@ export default function DescriptionPage_Header({
 
               value={song.title}
               onChange={(e) => updateSong("title", e.target.value)}
-              className={`${ui.input} !w-40 ${
+              className={`${ui.input} ${
                 DEMO_MODE ? "cursor-default opacity-80" : ""
               }`}
             />
@@ -115,7 +115,7 @@ export default function DescriptionPage_Header({
 
               value={song.artist}
               onChange={(e) => updateSong("artist", e.target.value)}
-              className={`${ui.input} !w-40 ${
+              className={`${ui.input} ${
                 DEMO_MODE ? "cursor-default opacity-80" : ""
               }`}
             />
@@ -127,7 +127,7 @@ export default function DescriptionPage_Header({
           {/* CAPO + GROOVE */}
           <div className="flex flex-col max-[650px]:flex-row gap-2 items-center justify-between flex-1">
             {/* CAPO */}
-            <div className="w-8">
+            <div className="w-15">
               <h3 className={`${styles.h3} !pl-0 text-center`}>Capo</h3>
 
               <input
