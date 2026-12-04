@@ -9,6 +9,7 @@ export default function DescriptionPage_Header({
   setBeats,
   updatePattern,
   updateStrum,
+  toggleGroove,
 }) {
   const [capoInput, setCapoInput] = useState(String(song.capo ?? ""));
   const grooveItemWidth = song.groove.beats.length === 4 ? "w-10" : "w-5";
@@ -98,7 +99,6 @@ export default function DescriptionPage_Header({
             <h3 className={styles.h3}>Titre</h3>
 
             <input
-
               value={song.title}
               onChange={(e) => updateSong("title", e.target.value)}
               className={`${ui.input} ${
@@ -112,7 +112,6 @@ export default function DescriptionPage_Header({
             <h3 className={styles.h3}>Artiste</h3>
 
             <input
-
               value={song.artist}
               onChange={(e) => updateSong("artist", e.target.value)}
               className={`${ui.input} ${
@@ -131,7 +130,6 @@ export default function DescriptionPage_Header({
               <h3 className={`${styles.h3} !pl-0 text-center`}>Capo</h3>
 
               <input
-
                 type="number"
                 min="0"
                 value={capoInput}
@@ -160,56 +158,76 @@ export default function DescriptionPage_Header({
             </div>
 
             {/* GROOVE */}
+            {/* GROOVE */}
             <div className="w-15 max-[650px]:w-12">
-              <h3 className={`${styles.h3} !pl-0 text-center`}>Groove</h3>
+              <div className="flex items-center justify-center gap-1">
+                <h3 className={`${styles.h3} !pl-0 text-center`}>Groove</h3>
 
-              <div className="flex">
-                {[4, 8].map((value, index) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setBeats(value)}
-                    className={getGrooveToggleClass(value, index)}
-                  >
-                    {value}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={toggleGroove}
+                  title={
+                    song.hasGroove === false
+                      ? "Ajouter un groove"
+                      : "Pas de rythme"
+                  }
+                  className="text-red-500 hover:text-red-300 font-bold cursor-pointer"
+                >
+                  {song.hasGroove === false ? "+" : "×"}
+                </button>
               </div>
+
+              {song.hasGroove !== false && (
+                <div className="flex">
+                  {[4, 8].map((value, index) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setBeats(value)}
+                      className={getGrooveToggleClass(value, index)}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           {/* PATTERN + STRUMMING */}
-          <div className="flex flex-col gap-2">
-            {/* PATTERN */}
-            <div>
-              <h3 className={styles.h3}>Pattern</h3>
-              <div className={`${ui.input} !px-0`}>
-                {song.groove.beats.map((beat, i) => (
-                  <input
-                    key={i}
-                    value={song.groove.pattern[i]}
-                    onChange={(e) => updatePattern(i, e.target.value)}
-                    className={getGrooveItemClass(i)}
-                  />
-                ))}
+          {song.hasGroove !== false && (
+            <div className="flex flex-col gap-2">
+              {/* PATTERN */}
+              <div>
+                <h3 className={styles.h3}>Pattern</h3>
+                <div className={`${ui.input} !px-0`}>
+                  {song.groove.beats.map((beat, i) => (
+                    <input
+                      key={i}
+                      value={song.groove.pattern[i]}
+                      onChange={(e) => updatePattern(i, e.target.value)}
+                      className={getGrooveItemClass(i)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* STRUMMING */}
-            <div className="max-[650px]:hidden">
-              <h3 className={styles.h3}>Rythmique</h3>
-              <div className={`${ui.input} !px-0`}>
-                {song.groove.beats.map((beat, i) => (
-                  <input
-                    key={i}
-                    value={song.groove.strumming[i]}
-                    onChange={(e) => updateStrum(i, e.target.value)}
-                    className={getGrooveItemClass(i)}
-                  />
-                ))}
+              {/* STRUMMING */}
+              <div className="max-[650px]:hidden">
+                <h3 className={styles.h3}>Rythmique</h3>
+                <div className={`${ui.input} !px-0`}>
+                  {song.groove.beats.map((beat, i) => (
+                    <input
+                      key={i}
+                      value={song.groove.strumming[i]}
+                      onChange={(e) => updateStrum(i, e.target.value)}
+                      className={getGrooveItemClass(i)}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </>

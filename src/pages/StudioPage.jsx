@@ -18,6 +18,7 @@ export default function StudioPage({ toggleFullscreen }) {
   const [view, setView] = useState("description");
   const [zoom, setZoom] = useState(1);
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1480);
+  const [columnCount, setColumnCount] = useState(2);
 
   const previewRef = useRef(null);
   const printRef = useRef(null);
@@ -43,6 +44,40 @@ export default function StudioPage({ toggleFullscreen }) {
     getSong(id).then(setSong).catch(console.error);
   }, [id]);
 
+  useEffect(() => {
+    getSong(id)
+      .then((data) => {
+        setSong(data);
+        setColumnCount(data.columnCount ?? 2);
+      })
+      .catch(console.error);
+  }, [id]);
+
+  // COL NB
+  const handleColumnCountChange = async (count) => {
+    setColumnCount(count);
+
+    if (DEMO_MODE) return;
+
+    try {
+      const response = await fetch(`/api/songs/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          columnCount: count,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Erreur sauvegarde columnCount");
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   // RESPONSIVE
   useEffect(() => {
     const handleResize = () => {
@@ -57,6 +92,7 @@ export default function StudioPage({ toggleFullscreen }) {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
 
   // DEFAULT DESCRIPTION PAGE
   useEffect(() => {
@@ -350,6 +386,8 @@ export default function StudioPage({ toggleFullscreen }) {
                     setBulkProgressionId={setBulkProgressionId}
                     bulkSelection={bulkSelection}
                     setBulkSelection={setBulkSelection}
+                    columnCount={columnCount}
+                    setColumnCount={handleColumnCountChange}
                   />
                 )}
               </div>
@@ -432,6 +470,7 @@ export default function StudioPage({ toggleFullscreen }) {
                     song={song}
                     orderedBlocks={orderedBlocks}
                     zoom={zoom}
+                    columnCount={columnCount}
                   />
                 </div>
               </div>
@@ -487,6 +526,8 @@ export default function StudioPage({ toggleFullscreen }) {
                     setBulkProgressionId={setBulkProgressionId}
                     bulkSelection={bulkSelection}
                     setBulkSelection={setBulkSelection}
+                    columnCount={columnCount}
+                    setColumnCount={handleColumnCountChange}
                   />
                 </div>
               </div>
@@ -519,6 +560,7 @@ export default function StudioPage({ toggleFullscreen }) {
                       song={song}
                       orderedBlocks={orderedBlocks}
                       zoom={zoom}
+                      columnCount={columnCount}
                     />
                   </div>
                 </div>

@@ -64,51 +64,56 @@ export default function Header({ song }) {
 
                 <span className={`border-t-2 border-black ${capoLineWidth}`} />
               </div>
-            ) : (<p className="italic text-gray-300 text-sm">Pas de capo</p>)
-            }
+            ) : (
+              <p className="italic text-gray-300 text-sm">Pas de capo</p>
+            )}
 
             {/* Groove schema */}
-            <div className="flex-1 flex items-center">
-              <div className="font-bold w-fit">
-                {/* beats */}
-                <div className="px-3">
-                  <div className={`grid ${grooveGridCols} gap-2 text-center`}>
-                    {beats.map((n) => (
-                      <div key={n}>{n}</div>
-                    ))}
+            {song.hasGroove !== false && (
+              <div className="flex-1 flex items-center">
+                <div className="font-bold w-fit">
+                  {/* beats */}
+                  <div className="px-3">
+                    <div className={`grid ${grooveGridCols} gap-2 text-center`}>
+                      {beats.map((n) => (
+                        <div key={n}>{n}</div>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* pattern */}
-                <div className="bg-black text-white rounded-lg px-3">
-                  <div
-                    className={`grid ${grooveGridCols} gap-2 -mb-1 text-center`}
-                  >
-                    {pattern.map((v, i) => (
-                      <div key={i}>{v}</div>
-                    ))}
+                  {/* pattern */}
+                  <div className="bg-black text-white rounded-lg px-3">
+                    <div
+                      className={`grid ${grooveGridCols} gap-2 -mb-1 text-center`}
+                    >
+                      {pattern.map((v, i) => (
+                        <div key={i}>{v}</div>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* strumming */}
-                <div className="px-3">
-                  <div
-                    className={`grid ${grooveGridCols} gap-2 text-xl text-center`}
-                  >
-                    {strumming.map((v, i) => (
-                      <div key={i}>{v}</div>
-                    ))}
+                  {/* strumming */}
+                  <div className="px-3">
+                    <div
+                      className={`grid ${grooveGridCols} gap-2 text-xl text-center`}
+                    >
+                      {strumming.map((v, i) => (
+                        <div key={i}>{v}</div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Progression */}
           <div className="text-left justify-items-start">
             <section>
               {song.progressions
-                .filter((row) => !["Intro", "Final"].includes(row.label))
+                .filter(
+                  (row) => !["Intro", "Tablature", "Final"].includes(row.label),
+                )
                 .map((row) => {
                   const theme = getTheme(row.theme);
                   return (

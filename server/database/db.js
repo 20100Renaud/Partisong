@@ -219,8 +219,9 @@ db.serialize(() => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       artist TEXT NOT NULL,
-      capo INTEGER
-      notes TEXT DEFAULT ''
+      capo INTEGER,
+      notes TEXT DEFAULT '',
+      column_count INTEGER DEFAULT 2
     )
   `);
 
@@ -282,8 +283,32 @@ db.serialize(() => {
     }
   });
 
+  db.run(`ALTER TABLE songs ADD COLUMN has_groove INTEGER DEFAULT 1`, (err) => {
+    if (err && !err.message.includes("duplicate column name")) {
+      console.error(err);
+    }
+  });
+
+  db.run(
+    `ALTER TABLE songs ADD COLUMN column_count INTEGER DEFAULT 2`,
+    (err) => {
+      if (err && !err.message.includes("duplicate column name")) {
+        console.error(err);
+      }
+    },
+  );
+
   db.run(
     `ALTER TABLE lyrics_blocks ADD COLUMN content_type TEXT DEFAULT 'text'`,
+    (err) => {
+      if (err && !err.message.includes("duplicate column name")) {
+        console.error(err);
+      }
+    },
+  );
+
+  db.run(
+    `ALTER TABLE progressions ADD COLUMN show_in_header INTEGER DEFAULT 1`,
     (err) => {
       if (err && !err.message.includes("duplicate column name")) {
         console.error(err);

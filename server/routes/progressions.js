@@ -5,19 +5,34 @@ const db = require("../database/db");
 // UPDATE progression
 router.patch("/:id", (req, res) => {
   const { id } = req.params;
-  const fields = req.body;
+  const allowedFields = [
+    "label",
+    "position",
+    "theme",
+    "show_in_header",
+  ];
 
-  const keys = Object.keys(fields);
-  const values = Object.values(fields);
+  const updates = Object.entries(req.body).filter(([key]) =>
+    allowedFields.includes(key),
+  );
+
+  if (updates.length === 0) {
+    return res.status(400).json({
+      error: "No valid fields to update",
+    });
+  }
 
   const sql = `
     UPDATE progressions
-    SET ${keys.map((k) => `${k} = ?`).join(", ")}
+    SET ${updates.map(([key]) => `${key} = ?`).join(", ")}
     WHERE id = ?
   `;
 
+  const values = updates.map(([, value]) => value);
+
   db.run(sql, [...values, id], function (err) {
     if (err) return res.status(500).json(err);
+
     res.json({ updated: this.changes });
   });
 });
@@ -79,6 +94,7 @@ router.post("/", (req, res) => {
               label,
               position,
               theme,
+              show_in_header: 1,
               chords: rows,
             });
           },

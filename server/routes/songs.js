@@ -16,7 +16,13 @@ router.get("/", (req, res) => {
         return res.status(500).json(err);
       }
 
-      return res.json(songs);
+      return res.json(
+        songs.map((song) => ({
+          ...song,
+          hasGroove: Boolean(song.has_groove),
+          columnCount: song.column_count ?? 2,
+        })),
+      );
     },
   );
 });
@@ -95,6 +101,8 @@ router.get("/:id", (req, res) => {
 
                     res.json({
                       ...song,
+                      hasGroove: Boolean(song.has_groove),
+                      columnCount: song.column_count ?? 2,
                       progressions: enrichedProgressions,
                       groove: grooveRow
                         ? {
@@ -123,15 +131,31 @@ router.get("/:id", (req, res) => {
 // Update song
 router.patch("/:id", (req, res) => {
   const { id } = req.params;
-  const allowedFields = ["title", "artist", "capo", "notes"];
+  const allowedFields = [
+    "title",
+    "artist",
+    "capo",
+    "notes",
+    "hasGroove",
+    "columnCount",
+  ];
 
   const updates = [];
   const values = [];
 
   for (const field of allowedFields) {
     if (req.body[field] !== undefined) {
-      updates.push(`${field} = ?`);
-      values.push(req.body[field]);
+      const dbField =
+        {
+          hasGroove: "has_groove",
+          columnCount: "column_count",
+        }[field] || field;
+
+      updates.push(`${dbField} = ?`);
+
+      values.push(
+        field === "hasGroove" ? (req.body[field] ? 1 : 0) : req.body[field],
+      );
     }
   }
 
@@ -189,7 +213,7 @@ router.patch("/:id/groove", (req, res) => {
 
 // Create a new song
 router.post("/", (req, res) => {
-  const { title, artist, capo } = req.body;
+  const { title, artist, capo, columnCount = 2 } = req.body;
 
   const grooveSeed = {
     beats: ["1", "2", "3", "4", "5", "6", "7", "8"],
@@ -232,10 +256,10 @@ router.post("/", (req, res) => {
 
   db.run(
     `
-    INSERT INTO songs (title, artist, capo)
-    VALUES (?, ?, ?)
+    INSERT INTO songs (title, artist, capo, column_count)
+    VALUES (?, ?, ?, ?)
     `,
-    [title || "Nouvelle chanson", artist || "Artiste", capo ?? 0],
+    [title || "Nouvelle chanson", artist || "Artiste", capo ?? 0, columnCount],
     function (err) {
       if (err) {
         console.error(err);
@@ -345,7 +369,9 @@ router.post("/", (req, res) => {
               title: title || "Nouvelle chanson",
               artist: artist || "Artiste",
               capo: capo ?? 0,
+              hasGroove: true,
               groove: grooveSeed,
+              columnCount,
             });
           });
         },

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Trash2, ChevronUp, ChevronDown } from "lucide-react";
 import { styles, ui, themes } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
 import { getSong, DEMO_MODE } from "../api";
 import DescriptionPage_Header from "../components/DescriptionPage_Header";
+import { Trash2, ChevronUp, ChevronDown, Eye, EyeOff } from "lucide-react";
 
 export default function DescriptionPage(props) {
   const [animatingId, setAnimatingId] = useState(null);
@@ -42,6 +42,17 @@ export default function DescriptionPage(props) {
 
     return () => window.removeEventListener("click", handleClick);
   }, []);
+
+  // TOGGLE HEADER VISIBILITY
+function toggleHeaderVisibility(progression) {
+  updateProgression(
+    progression.id,
+    "show_in_header",
+    progression.show_in_header === 0 || progression.show_in_header === false
+      ? 1
+      : 0,
+  );
+}
 
   // UPDATE PROGRESSION
   function updateProgression(id, field, value) {
@@ -202,7 +213,7 @@ export default function DescriptionPage(props) {
       position: index,
     }));
 
-    // OPTIMISTIC UPDATE
+    // UPDATE
     setSong((prev) => ({
       ...prev,
       progressions: prev.progressions
@@ -239,6 +250,28 @@ export default function DescriptionPage(props) {
     } catch (error) {
       console.error("Erreur déplacement progression :", error);
     }
+  }
+
+  // TOGGLE GROOVE
+  function toggleGroove() {
+    const newValue = song.hasGroove === false;
+
+    setSong((prev) => ({
+      ...prev,
+      hasGroove: newValue,
+    }));
+
+    if (DEMO_MODE) return;
+
+    fetch(`/api/songs/${song.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        hasGroove: newValue,
+      }),
+    });
   }
 
   // SET BEATS
@@ -334,6 +367,7 @@ export default function DescriptionPage(props) {
         setBeats={setBeats}
         updatePattern={updatePattern}
         updateStrum={updateStrum}
+        toggleGroove={toggleGroove}
       />
 
       {/* 2. ------------PROGRESSIONS ------------*/}
@@ -436,6 +470,26 @@ export default function DescriptionPage(props) {
                     }
                     className={`${ui.input} !w-24 max-[650px]:!w-18 `}
                   />
+
+                  {/* HEADER VISIBILITY */}
+                  <button
+                    type="button"
+                    title={
+                      progression.show_in_header === 0 ||
+                      progression.show_in_header === false
+                        ? "Afficher dans le header"
+                        : "Masquer dans le header"
+                    }
+                    onClick={() => toggleHeaderVisibility(progression)}
+                    className="text-purple-400 hover:text-purple-200 cursor-pointer"
+                  >
+                    {progression.show_in_header === 0 ||
+                    progression.show_in_header === false ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
                 </div>
 
                 {/* CHORDS */}
@@ -501,7 +555,7 @@ export default function DescriptionPage(props) {
 
       {/* NOTES */}
       <section className={`${ui.section} mt-6 space-y-3`}>
-        <h2 className="text-lg font-semibold text-white ">
+        <h2 className="text-lg font-semibold text-white text-center">
           Notes de la partition
         </h2>
 
@@ -516,7 +570,7 @@ export default function DescriptionPage(props) {
             min-h-32
             resize-y
             p-3
-            text-sm
+            text-sm text-center
           `}
         />
       </section>

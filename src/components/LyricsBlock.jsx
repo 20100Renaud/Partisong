@@ -17,15 +17,15 @@ export default function LyricsBlock({ progression, block }) {
       ? block.display_label === "full"
       : defaultIsFull;
 
-  const match = progression.label?.match(/\d+$/);
-  const number = match?.[0];
+  const [firstWord, ...rest] = (progression.label || "").split(" ");
 
-  const first = progression.label?.charAt(0).toUpperCase() ?? "";
+  const first = firstWord?.charAt(0).toUpperCase() ?? "";
+  const suffix = rest.join(" ");
 
   const badgeLabel = isFull
     ? progression.label
-    : number
-      ? `${first}${number}`
+    : suffix
+      ? `${first}${suffix}`
       : `\u00A0${first}\u00A0`;
 
   const isTab = block.content_type === "tab";
@@ -33,6 +33,7 @@ export default function LyricsBlock({ progression, block }) {
   return (
     <div className="relative">
       {/* Badge */}
+      {progression.label !== "Tablature" && (
       <div
         className={`
           absolute
@@ -48,7 +49,8 @@ export default function LyricsBlock({ progression, block }) {
       >
         {badgeLabel}
       </div>
-
+      )}
+      
       {/* Container */}
       <div
         className={`

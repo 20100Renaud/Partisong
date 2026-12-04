@@ -47,6 +47,9 @@ export default function LyricsPage(props) {
 
   const [selectedFormat, setSelectedFormat] = useState("b");
 
+  const columnCount = props.columnCount ?? 2;
+  const setColumnCount = props.setColumnCount;
+
   // Toggle
   useEffect(() => {
     if (embedded) return;
@@ -57,6 +60,7 @@ export default function LyricsPage(props) {
   const toggleBlock = (blockId) => {
     setOpenBlockId((prev) => (prev === blockId ? null : blockId));
   };
+
 
   // Initialize the bulk (closed)
   useEffect(() => {
@@ -418,7 +422,7 @@ export default function LyricsPage(props) {
       updates.map((update) => [update.id, update.position]),
     );
 
-    // Optimistic UI update
+    // UI update
     setSong((prev) => ({
       ...prev,
       progressions: prev.progressions.map((p) => ({
@@ -563,6 +567,30 @@ export default function LyricsPage(props) {
             </div>
           </>
         )}
+      </div>
+
+      {/* COLUMN COUNT */}
+      <div className={`${ui.section} mb-6`}>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-white font-semibold">Nombre de colonnes</span>
+
+          <div className="flex items-center gap-2">
+            {[1, 2, 3].map((count) => (
+              <button
+                key={count}
+                type="button"
+                onClick={() => setColumnCount?.(count)}
+                className={`${ui.buttonSm} px-4 py-2 ${
+                  columnCount === count
+                    ? ""
+                    : "bg-gradient-to-b from-zinc-500 to-zinc-800"
+                }`}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* 2. ----------BLOCK LIST-------------- */}
