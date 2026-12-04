@@ -65,7 +65,7 @@ export default function StudioPage({ toggleFullscreen }) {
     }
   }, [isDesktop, view]);
 
-  // PRINT / PDF
+  // EXPORT PDF
   const exportPDF = async () => {
     if (!printRef.current) return;
 
@@ -91,6 +91,43 @@ export default function StudioPage({ toggleFullscreen }) {
     } catch (error) {
       console.error("Erreur export PDF :", error);
       alert("Impossible de générer le PDF.");
+    }
+  };
+
+  // EXPORT WEBP
+  const exportWebP = async () => {
+    if (!printRef.current) return;
+
+    try {
+      const canvas = await html2canvas(printRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
+
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/webp", 0.9);
+      });
+
+      if (!blob) {
+        throw new Error("Impossible de générer l'image WebP.");
+      }
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${song.artist} - ${song.title}.webp`;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Erreur export WebP :", error);
+      alert("Impossible de générer l'image WebP.");
     }
   };
 
@@ -357,14 +394,26 @@ export default function StudioPage({ toggleFullscreen }) {
                   </button>
                 </div>
 
-                {/* PDF */}
-                <button
-                  onClick={exportPDF}
-                  className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm absolute right-2`}
-                >
-                  <ExternalLink size={18} />
-                  PDF
-                </button>
+                {/* BTNS EXPORT */}
+                <div className="absolute right-2 flex items-center gap-2">
+                  {/* WEBP */}
+                  <button
+                    onClick={exportWebP}
+                    className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                  >
+                    <ExternalLink size={18} />
+                    Image
+                  </button>
+
+                  {/* PDF */}
+                  <button
+                    onClick={exportPDF}
+                    className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                  >
+                    <ExternalLink size={18} />
+                    PDF
+                  </button>
+                </div>
               </div>
 
               {/* PREVIEW */}
@@ -510,14 +559,25 @@ export default function StudioPage({ toggleFullscreen }) {
                       <Maximize size={18} absoluteStrokeWidth />
                     </button>
 
-                    {/* PDF */}
-                    <button
-                      onClick={exportPDF}
-                      className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
-                    >
-                      <ExternalLink size={18} />
-                      PDF
-                    </button>
+                    {/* BTNS EXPORT */}
+                    <>
+                      {/* WEBP */}
+                      <button
+                        onClick={exportWebP}
+                        className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                      >
+                        Image
+                      </button>
+
+                      {/* PDF */}
+                      <button
+                        onClick={exportPDF}
+                        className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                      >
+                        <ExternalLink size={18} />
+                        PDF
+                      </button>
+                    </>
                   </div>
                 </div>
               </div>
