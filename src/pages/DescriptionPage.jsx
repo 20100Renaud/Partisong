@@ -44,15 +44,15 @@ export default function DescriptionPage(props) {
   }, []);
 
   // TOGGLE HEADER VISIBILITY
-function toggleHeaderVisibility(progression) {
-  updateProgression(
-    progression.id,
-    "show_in_header",
-    progression.show_in_header === 0 || progression.show_in_header === false
-      ? 1
-      : 0,
-  );
-}
+  function toggleHeaderVisibility(progression) {
+    updateProgression(
+      progression.id,
+      "show_in_header",
+      progression.show_in_header === 0 || progression.show_in_header === false
+        ? 1
+        : 0,
+    );
+  }
 
   // UPDATE PROGRESSION
   function updateProgression(id, field, value) {
@@ -169,7 +169,7 @@ function toggleHeaderVisibility(progression) {
         label: "Nom",
         position: song.progressions?.length ?? 0,
         theme: "red",
-        chordCount: Math.floor((song.groove?.beats?.length ?? 8) / 2),
+        chordCount: 4,
       }),
     });
 
@@ -280,16 +280,8 @@ function toggleHeaderVisibility(progression) {
 
     const groove = {
       beats: Array.from({ length: n }, (_, i) => (i + 1).toString()),
-
-      pattern: Array.from(
-        { length: n },
-        (_, i) => currentGroove.pattern?.[i] ?? "",
-      ),
-
-      strumming: Array.from(
-        { length: n },
-        (_, i) => currentGroove.strumming?.[i] ?? (i % 2 === 0 ? "↓" : "↑"),
-      ),
+      pattern: currentGroove.pattern ?? [],
+      strumming: currentGroove.strumming ?? [],
     };
 
     updateGroove(groove);

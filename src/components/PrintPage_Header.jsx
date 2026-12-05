@@ -22,8 +22,19 @@ export default function Header({ song }) {
   const pattern = safeParse(song.groove?.pattern);
   const strumming = safeParse(song.groove?.strumming);
   const grooveGridCols =
-    song.groove?.beats?.length === 4 ? "grid-cols-4" : "grid-cols-8";
-  const capoLineWidth = beats.length === 4 ? "w-4" : "w-14";
+    {
+      3: "grid-cols-3",
+      4: "grid-cols-4",
+      6: "grid-cols-6",
+      8: "grid-cols-8",
+    }[beats.length] ?? "grid-cols-4";
+  const capoLineWidth =
+    {
+      3: "w-2",
+      4: "w-4",
+      6: "w-10",
+      8: "w-14",
+    }[beats.length] ?? "w-4";
 
   return (
     <section className="flex gap-6 items-stretch">

@@ -56,12 +56,7 @@ export default function DescriptionPage_Header({
     const active = song.groove?.beats?.length === value;
 
     return `
-    ${ui.input}
-    !rounded-none
-    transition
-    ${index === 0 ? "!rounded-tl-lg !rounded-br-lg" : ""}
-    ${index === 1 ? "!rounded-tr-lg !rounded-bl-lg" : ""}
-    ${
+    rounded transition px-0.5 ${
       active
         ? "bg-purple-600 text-white border-purple-500"
         : "bg-purple-300 text-black/60 hover:opacity-100 cursor-pointer"
@@ -158,7 +153,6 @@ export default function DescriptionPage_Header({
             </div>
 
             {/* GROOVE */}
-            {/* GROOVE */}
             <div className="w-15 max-[650px]:w-12">
               <div className="flex items-center justify-center gap-1">
                 <h3 className={`${styles.h3} !pl-0 text-center`}>Groove</h3>
@@ -178,8 +172,8 @@ export default function DescriptionPage_Header({
               </div>
 
               {song.hasGroove !== false && (
-                <div className="flex">
-                  {[4, 8].map((value, index) => (
+                <div className="flex gap-1">
+                  {[3, 4, 6, 8].map((value, index) => (
                     <button
                       key={value}
                       type="button"
@@ -196,7 +190,7 @@ export default function DescriptionPage_Header({
 
           {/* PATTERN + STRUMMING */}
           {song.hasGroove !== false && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
               {/* PATTERN */}
               <div>
                 <h3 className={styles.h3}>Pattern</h3>
