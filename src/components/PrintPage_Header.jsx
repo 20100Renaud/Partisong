@@ -138,7 +138,7 @@ export default function Header({ song }) {
                         {row.label}
                       </div>
 
-                      <div className="grid grid-cols-4 text-left gap-3 border-b border-gray-300">
+                      <div className="grid grid-cols-4 text-center gap-3 border-b border-gray-300">
                         {row.chords.map((chord) => (
                           <div key={chord.id}>{chord.value}</div>
                         ))}
