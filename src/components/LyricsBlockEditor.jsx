@@ -1,17 +1,14 @@
 import { useRef, useEffect } from "react";
 import { themes, ui } from "../styles/styles";
-import { formatOptions } from "../constants/page";
 import { sanitizeLyricsHtml } from "../utils/sanitizeHtml";
 import Dropdown_Progression from "./Dropdown_Progression";
-import Dropdown_Format from "./Dropdown_Format";
+import BlogEditor from "../components/BlogEditor";
 import {
   Music4,
   EyeOff,
   ChevronDown,
   ChevronUp,
   ChevronRight,
-  Eraser,
-  RemoveFormatting,
   Trash2,
   ListChevronsUpDown,
   ListChevronsDownUp,
@@ -25,13 +22,10 @@ export default function LyricsBlockEditor({
   progression,
   song,
   isOpen,
-  selectedFormat,
-  onFormatChange,
   onToggle,
   onUpdate,
   onContentChange,
   onContentBlur,
-  onRequestStrip,
   onRequestDelete,
   onMoveUp,
   onMoveDown,
@@ -56,14 +50,15 @@ export default function LyricsBlockEditor({
   `;
 
   useEffect(() => {
-    if (!isOpen) return;
-    const textarea = textareaRef.current;
+  if (!isOpen || !isTab) return;
 
-    if (!textarea) return;
+  const textarea = textareaRef.current;
 
-    textarea.style.height = "0px";
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }, [block.content, isOpen]);
+  if (!textarea) return;
+
+  textarea.style.height = "0px";
+  textarea.style.height = `${textarea.scrollHeight}px`;
+}, [block.content, isOpen, isTab]);
 
   // TOOGLE LYRICS/TAB
   function toggleContentType() {
@@ -91,87 +86,7 @@ export default function LyricsBlockEditor({
     "E|--------------------------------------------|",
   ].join("\n");
 
-  // TEXT FORMATTING
-  function wrapSelection(tag) {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-
-    let adjustedEnd = end;
-
-    if (end > start && textarea.value[end - 1] === " ") {
-      adjustedEnd = end - 1;
-    }
-
-    const selected = textarea.value.slice(start, adjustedEnd);
-    if (!selected) return;
-
-    const wrapped = `<${tag}>${selected}</${tag}>`;
-
-    const newValue =
-      textarea.value.slice(0, start) +
-      wrapped +
-      textarea.value.slice(adjustedEnd);
-
-    onUpdate(block.id, {
-      content: newValue,
-    });
-
-    requestAnimationFrame(() => {
-      textarea.focus();
-
-      const offset = wrapped.length - selected.length;
-
-      textarea.selectionStart = start;
-      textarea.selectionEnd = adjustedEnd + offset;
-    });
-  }
-
-  // CLEAR SELECTED TEXT FORMATTING
-  function stripTags(html) {
-    const div = document.createElement("div");
-    div.innerHTML = html;
-    return div.textContent || "";
-  }
-
-  function clearSelectionFormatting() {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-
-    let adjustedEnd = end;
-
-    if (end > start && textarea.value[end - 1] === " ") {
-      adjustedEnd = end - 1;
-    }
-
-    const selected = textarea.value.slice(start, adjustedEnd);
-    if (!selected) return;
-
-    const cleaned = stripTags(selected);
-
-    const newValue =
-      textarea.value.slice(0, start) +
-      cleaned +
-      textarea.value.slice(adjustedEnd);
-
-    // Update block
-    onUpdate(block.id, {
-      content: newValue,
-    });
-
-    // Restore selection
-    requestAnimationFrame(() => {
-      textarea.focus();
-      textarea.selectionStart = start;
-      textarea.selectionEnd = start + cleaned.length;
-    });
-  }
-
+  
   return (
     <div className={`${ui.innerSection}`}>
       {/* VISIBLE BAR */}
@@ -261,12 +176,12 @@ export default function LyricsBlockEditor({
           type="button"
           onClick={() => onToggle(block.id)}
           className="
-                  flex flex-1 items-center min-w-0 min-[650px]:ml-4
-                  text-white/50 text-left
-                  hover:text-purple-400
-                  hover:font-bold
-                  cursor-pointer
-                "
+            flex flex-1 items-center min-w-0 min-[650px]:ml-4
+            text-white/50 text-left
+            hover:text-purple-400
+            hover:font-bold
+            cursor-pointer
+          "
         >
           <span className="shrink-0">
             {isOpen ? <ChevronDown /> : <ChevronRight />}
@@ -274,14 +189,15 @@ export default function LyricsBlockEditor({
 
           <span
             className={`
-              truncate whitespace-nowrap overflow-hidden
+              flex-1 min-w-0 truncate
               transition-opacity duration-150
-              ${isTab ? "font-mono" : ""}
               ${isOpen ? "opacity-0" : "opacity-100"}
             `}
           >
             {isTab ? (
-              block.content
+              <span className="font-mono">
+                {block.content?.split(/\r?\n/)[0] || ""}
+              </span>
             ) : (
               <span
                 dangerouslySetInnerHTML={{
@@ -292,7 +208,7 @@ export default function LyricsBlockEditor({
           </span>
         </button>
 
-        {/* BLOCK 2: Show chords + Mb */}
+        {/* BLOCK 2: Param Btns */}
         <div className="flex gap-4">
           {/* CONTENT TYPE */}
           <button
@@ -309,6 +225,7 @@ export default function LyricsBlockEditor({
           >
             {isTab ? <Guitar size={18} /> : <FileText size={18} />}
           </button>
+
           <div className="flex">
             {/* CHORDS */}
             <div className="pt-1">
@@ -395,77 +312,36 @@ export default function LyricsBlockEditor({
           `}
       >
         <div className="overflow-hidden">
-          <div className="flex max-[650px]:flex-col gap-2 mb-4  w-full max-[650px]:items-center">
-            {/* LYRICS */}
-            <div className="flex flex-1 w-full">
-              <textarea
-                ref={textareaRef}
-                value={block.content}
-                onChange={(e) => {
-                  onContentChange(block.id, e.target.value);
-                }}
-                onBlur={(e) => onContentBlur(block.id, e.target.value)}
-                wrap={isTab ? "off" : "soft"}
-                spellCheck={!isTab}
-                className={`
-                  ${ui.input}
-                  leading-tight
-                  py-2
-                  resize-none
-                  ${isTab ? "font-mono whitespace-pre overflow-x-auto" : ""}
-                `}
-                rows={isTab ? 8 : 1}
-              />
-            </div>
 
-            {/* TEXT FORMATTING */}
-            {!isTab && (
-              <div className="flex w-fit items-center text-white h-6 mt-1 gap-2">
-                <Dropdown_Format
-                  value={selectedFormat}
-                  options={formatOptions}
-                  onChange={onFormatChange}
-                  onApply={() => wrapSelection(selectedFormat)}
-                  getOptionValue={(option) => option.value}
-                  renderValue={(format) => {
-                    const Icon = format?.icon;
-                    return Icon ? <Icon size={16} /> : null;
-                  }}
-                  renderOption={(format) => {
-                    const Icon = format.icon;
 
-                    return (
-                      <>
-                        <Icon size={16} />
-                        <span>{format.label}</span>
-                      </>
-                    );
-                  }}
-                />
-
-                <button
-                  type="button"
-                  title="Supprimer la mise en forme sélectionnée"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    clearSelectionFormatting();
-                  }}
-                  className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
-                >
-                  <RemoveFormatting size={16} />
-                </button>
-
-                <button
-                  type="button"
-                  title="Supprimer la mise en forme du block"
-                  onClick={() => onRequestStrip(block.id)}
-                  className={`${ui.buttonSm} w-6 h-full !rounded-sm`}
-                >
-                  <Eraser size={16} />
-                </button>
-              </div>
-            )}
-          </div>
+          {/* LYRICS */}
+          {isTab ? (
+            <textarea
+              ref={textareaRef}
+              value={block.content || ""}
+              onChange={(e) => onContentChange(block.id, e.target.value)}
+              onBlur={(e) => onContentBlur(block.id, e.target.value)}
+              wrap="off"
+              spellCheck={false}
+              rows={8}
+              className={`
+                ${ui.input}
+                w-full
+                leading-tight
+                py-2
+                resize-y
+                font-mono
+                whitespace-pre
+                overflow-x-auto
+              `}
+            />
+          ) : (
+            <BlogEditor
+              content={block.content || ""}
+              onChange={(value) => onContentChange(block.id, value)}
+              onBlur={(value) => onContentBlur(block.id, value)}
+            />
+          )}
         </div>
       </div>
     </div>

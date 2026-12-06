@@ -4,7 +4,6 @@ import { getSong, DEMO_MODE } from "../api";
 import LyricsBlockEditor from "../components/LyricsBlockEditor";
 import LyricsPage_Header from "../components/LyricsPage_Header";
 import { ui } from "../styles/styles";
-import { formatOptions } from "../constants/page";
 import { ConfirmModal } from "../components/Modal";
 import { motion } from "framer-motion";
 import Dropdown from "../components/Dropdown";
@@ -18,7 +17,6 @@ export default function LyricsPage(props) {
   const { id } = useParams();
   const toggleFullscreen = props.toggleFullscreen;
   const [loading, setLoading] = useState(false);
-  const [replaceConfirmOpen, setReplaceConfirmOpen] = useState(false);
   const [openBlockId, setOpenBlockId] = useState(null);
   const [confirmState, setConfirmState] = useState({
     open: false,
@@ -27,10 +25,6 @@ export default function LyricsPage(props) {
   const [deleteConfirm, setDeleteConfirm] = useState({
     open: false,
     blockId: null,
-  });
-  const [replaceFormat, setReplaceFormat] = useState({
-    from: "b",
-    to: "u",
   });
   const [bulkLoading, setBulkLoading] = useState(false);
   const bulkLyrics = props.bulkLyrics ?? "";
@@ -45,8 +39,6 @@ export default function LyricsPage(props) {
   };
   const setBulkSelection = props.setBulkSelection;
 
-  const [selectedFormat, setSelectedFormat] = useState("b");
-
   const columnCount = props.columnCount ?? 2;
   const setColumnCount = props.setColumnCount;
 
@@ -60,7 +52,6 @@ export default function LyricsPage(props) {
   const toggleBlock = (blockId) => {
     setOpenBlockId((prev) => (prev === blockId ? null : blockId));
   };
-
 
   // Initialize the bulk (closed)
   useEffect(() => {
@@ -255,8 +246,6 @@ export default function LyricsPage(props) {
       method: "DELETE",
     });
 
-    if (DEMO_MODE) return;
-
     setSong((prev) => ({
       ...prev,
       progressions: prev.progressions.map((p) => ({
@@ -266,133 +255,14 @@ export default function LyricsPage(props) {
     }));
   }
 
-  // CLEAR TEXT FORMATTING
-  function requestStrip(blockId = null) {
-    setConfirmState({
-      open: true,
-      blockId,
-    });
-  }
-
-  // OK btn logic
-  async function handleConfirm() {
-    setLoading(true);
-    await stripHtml(confirmState.blockId);
-    setConfirmState({ open: false, blockId: null });
-    setLoading(false);
-  }
-
-  // CANCEL btn logic
-  function handleCancel() {
-    setConfirmState({ open: false, blockId: null });
-  }
-
-  // TRANSFORM TEXT into html
-  async function stripHtml(blockId = null) {
-    const isAll = !blockId;
-
-    const strip = (html = "") => {
-      const div = document.createElement("div");
-      div.innerHTML = html;
-      return div.textContent || "";
-    };
-
-    let updates = [];
-
-    setSong((prev) => {
-      const updated = structuredClone(prev);
-
-      updated.progressions.forEach((p) => {
-        p.lyricsBlocks?.forEach((b) => {
-          if (isAll || b.id === blockId) {
-            const clean = strip(b.content);
-            b.content = clean;
-
-            updates.push({
-              id: b.id,
-              content: clean,
-            });
-          }
-        });
-      });
-
-      return updated;
-    });
-
-    if (DEMO_MODE) return;
-
-    await Promise.all(
-      updates.map((u) =>
-        fetch(`/api/lyrics-blocks/${u.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            content: u.content,
-          }),
-        }),
-      ),
-    );
-  }
-
-  // SWITCH TEXT FORMATTING
-  function getFormatLabel(value) {
-    return formatOptions.find((f) => f.value === value)?.label || value;
-  }
-
-  async function replaceFormattingTags(fromTag, toTag) {
-    const openRegex = new RegExp(`<${fromTag}>`, "g");
-    const closeRegex = new RegExp(`</${fromTag}>`, "g");
-
-    let updates = [];
-
-    setSong((prev) => {
-      const updated = structuredClone(prev);
-
-      updated.progressions.forEach((p) => {
-        p.lyricsBlocks?.forEach((b) => {
-          const newContent = b.content
-            .replace(openRegex, `<${toTag}>`)
-            .replace(closeRegex, `</${toTag}>`);
-
-          if (newContent !== b.content) {
-            b.content = newContent;
-
-            updates.push({
-              id: b.id,
-              content: newContent,
-            });
-          }
-        });
-      });
-
-      return updated;
-    });
-
-    if (DEMO_MODE) return;
-
-    await Promise.all(
-      updates.map((u) =>
-        fetch(`/api/lyrics-blocks/${u.id}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            content: u.content,
-          }),
-        }),
-      ),
-    );
-  }
-
-  if (!song) return <div>Loading...</div>;
-
   // STORE POSITIONS
   const blocks = useMemo(() => {
     return [...song.progressions.flatMap((p) => p.lyricsBlocks || [])].sort(
       (a, b) => (a.position ?? 0) - (b.position ?? 0),
     );
   }, [song?.progressions]);
+
+  if (!song) return <div>Loading...</div>;
 
   // SWITCH BLOCK
   async function moveBlock(blockId, direction) {
@@ -475,13 +345,7 @@ export default function LyricsPage(props) {
     <div className="mx-auto max-w-4xl rounded-xl p-10 max-[650px]:p-4">
       {/* 1. ----------------------HEADER------------------------ */}
       {/* PAGE TITLE */}
-      <LyricsPage_Header
-        toggleFullscreen={toggleFullscreen}
-        replaceFormat={replaceFormat}
-        setReplaceFormat={setReplaceFormat}
-        onOpenReplaceConfirm={() => setReplaceConfirmOpen(true)}
-        onClearFormatting={() => requestStrip(null)}
-      />
+      <LyricsPage_Header toggleFullscreen={toggleFullscreen} />
 
       {/* BULK LYRICS */}
       <div className={`${ui.section} !py-2  mb-6`}>
@@ -499,6 +363,7 @@ export default function LyricsPage(props) {
         {/* CONTENT */}
         {!bulkCollapsed && (
           <>
+            <div className="mt-4"></div>
             <textarea
               rows={4}
               value={bulkLyrics}
@@ -622,13 +487,10 @@ export default function LyricsPage(props) {
                 progression={progression}
                 song={song}
                 isOpen={openBlockId === block.id}
-                selectedFormat={selectedFormat}
-                onFormatChange={setSelectedFormat}
                 onToggle={toggleBlock}
                 onUpdate={updateBlock}
                 onContentChange={handleContentChange}
                 onContentBlur={handleContentBlur}
-                onRequestStrip={requestStrip}
                 onRequestDelete={(blockId) =>
                   setDeleteConfirm({
                     open: true,
@@ -651,36 +513,6 @@ export default function LyricsPage(props) {
           + Ajouter un block
         </button>
       </div>
-
-      {/* CONFIRMATION MODALS */}
-      <ConfirmModal
-        open={confirmState.open}
-        title="Attention"
-        message={
-          confirmState.blockId
-            ? "Supprimer la mise en forme de ce block ?"
-            : "Supprimer la mise en forme de tous les blocks ?"
-        }
-        onConfirm={handleConfirm}
-        onCancel={handleCancel}
-        loading={loading}
-      />
-
-      <ConfirmModal
-        open={replaceConfirmOpen}
-        title="Attention"
-        message={`
-          Remplace tous les ${getFormatLabel(replaceFormat.from)}
-          par ${getFormatLabel(replaceFormat.to)}
-          dans tous les blocks?
-          `}
-        onCancel={() => setReplaceConfirmOpen(false)}
-        onConfirm={async () => {
-          await replaceFormattingTags(replaceFormat.from, replaceFormat.to);
-
-          setReplaceConfirmOpen(false);
-        }}
-      />
 
       <ConfirmModal
         open={deleteConfirm.open}
