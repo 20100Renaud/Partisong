@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 import { themes, ui } from "../styles/styles";
 import { sanitizeLyricsHtml } from "../utils/sanitizeHtml";
 import Dropdown_Progression from "./Dropdown_Progression";
-import BlogEditor from "../components/BlogEditor";
+import LyricsEditor from "../components/LyricsEditor";
 import {
   Music4,
   EyeOff,
@@ -50,15 +50,15 @@ export default function LyricsBlockEditor({
   `;
 
   useEffect(() => {
-  if (!isOpen || !isTab) return;
+    if (!isOpen || !isTab) return;
 
-  const textarea = textareaRef.current;
+    const textarea = textareaRef.current;
 
-  if (!textarea) return;
+    if (!textarea) return;
 
-  textarea.style.height = "0px";
-  textarea.style.height = `${textarea.scrollHeight}px`;
-}, [block.content, isOpen, isTab]);
+    textarea.style.height = "0px";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [block.content, isOpen, isTab]);
 
   // TOOGLE LYRICS/TAB
   function toggleContentType() {
@@ -86,7 +86,6 @@ export default function LyricsBlockEditor({
     "E|--------------------------------------------|",
   ].join("\n");
 
-  
   return (
     <div className={`${ui.innerSection}`}>
       {/* VISIBLE BAR */}
@@ -312,8 +311,6 @@ export default function LyricsBlockEditor({
           `}
       >
         <div className="overflow-hidden">
-
-
           {/* LYRICS */}
           {isTab ? (
             <textarea
@@ -336,7 +333,7 @@ export default function LyricsBlockEditor({
               `}
             />
           ) : (
-            <BlogEditor
+            <LyricsEditor
               content={block.content || ""}
               onChange={(value) => onContentChange(block.id, value)}
               onBlur={(value) => onContentBlur(block.id, value)}

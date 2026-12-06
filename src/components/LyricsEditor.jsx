@@ -16,7 +16,7 @@ import {
   Minus,
 } from "lucide-react";
 
-export default function BlogEditor({ content = "", onChange, onBlur }) {
+export default function LyricsEditor({ content = "", onChange, onBlur }) {
   const editor = useEditor({
     extensions: [StarterKit],
     content,
