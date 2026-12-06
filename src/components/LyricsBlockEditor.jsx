@@ -69,10 +69,9 @@ export default function LyricsBlockEditor({
     } else {
       onUpdate(block.id, {
         content_type: "tab",
-        content:
-          block.content?.trim() && block.content !== " "
-            ? block.content
-            : DEFAULT_TAB,
+        content: block.content?.replace(/<[^>]*>/g, "").trim()
+          ? block.content
+          : DEFAULT_TAB,
       });
     }
   }
@@ -209,37 +208,37 @@ export default function LyricsBlockEditor({
 
         {/* BLOCK 2: Param Btns */}
         <div className="flex gap-4">
-          {/* CONTENT TYPE */}
-          <button
-            type="button"
-            title={isTab ? "Passer en mode texte" : "Passer en mode tablature"}
-            onClick={toggleContentType}
-            className={`
+          <div className="flex">
+            {/* CONTENT TYPE */}
+            <button
+              type="button"
+              title={
+                isTab ? "Passer en mode texte" : "Passer en mode tablature"
+              }
+              onClick={toggleContentType}
+              className={`
               flex items-center justify-center
               w-7 h-7
               cursor-pointer
               transition-colors duration-150
-              ${isTab ? "text-green-400" : "text-purple-400 hover:text-purple-300"}
+              ${isTab ? "text-green-400" : "text-cyan-400 hover:text-cyan-300"}
             `}
-          >
-            {isTab ? <Guitar size={18} /> : <FileText size={18} />}
-          </button>
+            >
+              {isTab ? <Guitar size={18} /> : <FileText size={18} />}
+            </button>
 
-          <div className="flex">
             {/* CHORDS */}
-            <div className="pt-1">
-              <div
-                title={
-                  block.show_chords
-                    ? "Cacher les accords"
-                    : "Montrer les accords"
-                }
-                onClick={() =>
-                  onUpdate(block.id, {
-                    show_chords: block.show_chords ? 0 : 1,
-                  })
-                }
-                className={`
+
+            <div
+              title={
+                block.show_chords ? "Cacher les accords" : "Montrer les accords"
+              }
+              onClick={() =>
+                onUpdate(block.id, {
+                  show_chords: block.show_chords ? 0 : 1,
+                })
+              }
+              className={`
                     flex items-center justify-center
                     w-7 h-7
                     cursor-pointer select-none
@@ -250,44 +249,40 @@ export default function LyricsBlockEditor({
                         : "text-purple-400 hover:text-purple-300"
                     }
                   `}
-              >
-                {block.show_chords ? (
-                  <Music4 size={18} />
-                ) : (
-                  <EyeOff size={18} />
-                )}
-              </div>
+            >
+              {block.show_chords ? <Music4 size={18} /> : <EyeOff size={18} />}
             </div>
+
             {/* Mb toggle */}
-            <div className="pt-1">
-              <button
-                type="button"
-                title={
-                  (block.mb ?? 0) === 4
-                    ? "Réduire l'espace après ce block"
-                    : "Augmenter l'espace après ce block"
-                }
-                onClick={() =>
-                  onUpdate(block.id, {
-                    mb: (block.mb ?? 0) === 4 ? 0 : 4,
-                  })
-                }
-                className={`
+
+            <button
+              type="button"
+              title={
+                (block.mb ?? 0) === 4
+                  ? "Réduire l'espace après ce block"
+                  : "Augmenter l'espace après ce block"
+              }
+              onClick={() =>
+                onUpdate(block.id, {
+                  mb: (block.mb ?? 0) === 4 ? 0 : 4,
+                })
+              }
+              className={`
                   flex items-center justify-center
                   w-7 h-7
                   cursor-pointer
                   transition-colors duration-150
                   ${(block.mb ?? 0) === 4 ? "text-amber-400" : "text-green-400"}
                 `}
-              >
-                {(block.mb ?? 0) === 4 ? (
-                  <ListChevronsDownUp size={18} />
-                ) : (
-                  <ListChevronsUpDown size={18} />
-                )}
-              </button>
-            </div>
+            >
+              {(block.mb ?? 0) === 4 ? (
+                <ListChevronsDownUp size={18} />
+              ) : (
+                <ListChevronsUpDown size={18} />
+              )}
+            </button>
           </div>
+
           {/* BLOCK 3 : DELETE */}
           <button
             title="Supprimer le block définitivement"

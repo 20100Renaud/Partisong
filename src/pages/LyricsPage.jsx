@@ -7,7 +7,13 @@ import { ui } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
 import { motion } from "framer-motion";
 import Dropdown from "../components/Dropdown";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import {
+  ChevronUp,
+  ChevronDown,
+  Square,
+  Columns2,
+  Columns3,
+} from "lucide-react";
 
 export default function LyricsPage(props) {
   const [localSong, setLocalSong] = useState(null);
@@ -347,13 +353,44 @@ export default function LyricsPage(props) {
       {/* PAGE TITLE */}
       <LyricsPage_Header toggleFullscreen={toggleFullscreen} />
 
+      {/* COLUMN COUNT */}
+      <div className={`${ui.section} !py-2 mb-6`}>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-white font-semibold">Nombre de colonnes</span>
+
+          <div className="flex items-center gap-2">
+            {[
+              { count: 1, Icon: Square },
+              { count: 2, Icon: Columns2 },
+              { count: 3, Icon: Columns3 },
+            ].map(({ count, Icon }) => (
+              <button
+                key={count}
+                type="button"
+                title={`${count} colonne${count > 1 ? "s" : ""}`}
+                aria-label={`${count} colonne${count > 1 ? "s" : ""}`}
+                aria-pressed={columnCount === count}
+                onClick={() => setColumnCount?.(count)}
+                className={`${ui.buttonSm} !rounded w-6 h-6 flex items-center justify-center ${
+                  columnCount === count
+                    ? "text-purple-300"
+                    : "bg-gradient-to-b from-zinc-500 to-zinc-800 text-white/70"
+                }`}
+              >
+                <Icon size={19} strokeWidth={1.8} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* BULK LYRICS */}
       <div className={`${ui.section} !py-2  mb-6`}>
         {/* HEADER */}
         <button
           type="button"
           onClick={() => setBulkCollapsed((prev) => !prev)}
-          className="flex items-center justify-between w-full text-white mb- cursor-pointer"
+          className="flex items-center justify-between w-full text-white cursor-pointer"
         >
           <h3 className="font-semibold">Découpage rapide des paroles</h3>
 
@@ -432,30 +469,6 @@ export default function LyricsPage(props) {
             </div>
           </>
         )}
-      </div>
-
-      {/* COLUMN COUNT */}
-      <div className={`${ui.section} mb-6`}>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-white font-semibold">Nombre de colonnes</span>
-
-          <div className="flex items-center gap-2">
-            {[1, 2, 3].map((count) => (
-              <button
-                key={count}
-                type="button"
-                onClick={() => setColumnCount?.(count)}
-                className={`${ui.buttonSm} px-4 py-2 ${
-                  columnCount === count
-                    ? ""
-                    : "bg-gradient-to-b from-zinc-500 to-zinc-800"
-                }`}
-              >
-                {count}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* 2. ----------BLOCK LIST-------------- */}

@@ -14,6 +14,7 @@ import {
   Redo2,
   Code,
   Minus,
+  Trash2,
 } from "lucide-react";
 
 export default function LyricsEditor({ content = "", onChange, onBlur }) {
@@ -54,12 +55,19 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
         : "text-zinc-300 hover:bg-zinc-700 hover:text-white"
     }`;
 
-  const ToolbarButton = ({ icon: Icon, active, onClick, title }) => (
+  const ToolbarButton = ({ icon: Icon, onClick, title, danger }) => (
     <button
       type="button"
       title={title}
       onClick={onClick}
-      className={buttonClass(active)}
+      className={`
+      p-2 rounded-lg transition-colors cursor-pointer
+      ${
+        danger
+          ? "text-red-400 hover:bg-red-500/20 hover:text-red-300"
+          : "text-zinc-300 hover:bg-zinc-700 hover:text-white"
+      }
+    `}
     >
       <Icon size={18} />
     </button>
@@ -72,21 +80,18 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
         <ToolbarButton
           icon={Bold}
           title="Gras"
-          active={editor.isActive("bold")}
           onClick={() => editor.chain().focus().toggleBold().run()}
         />
 
         <ToolbarButton
           icon={Italic}
           title="Italique"
-          active={editor.isActive("italic")}
           onClick={() => editor.chain().focus().toggleItalic().run()}
         />
 
         <ToolbarButton
           icon={Strikethrough}
           title="Barré"
-          active={editor.isActive("strike")}
           onClick={() => editor.chain().focus().toggleStrike().run()}
         />
 
@@ -95,7 +100,6 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
         <ToolbarButton
           icon={Heading1}
           title="Titre 1"
-          active={editor.isActive("heading", { level: 1 })}
           onClick={() =>
             editor.chain().focus().toggleHeading({ level: 1 }).run()
           }
@@ -104,7 +108,6 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
         <ToolbarButton
           icon={Heading2}
           title="Titre 2"
-          active={editor.isActive("heading", { level: 2 })}
           onClick={() =>
             editor.chain().focus().toggleHeading({ level: 2 }).run()
           }
@@ -115,28 +118,24 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
         <ToolbarButton
           icon={List}
           title="Liste à puces"
-          active={editor.isActive("bulletList")}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         />
 
         <ToolbarButton
           icon={ListOrdered}
           title="Liste numérotée"
-          active={editor.isActive("orderedList")}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         />
 
         <ToolbarButton
           icon={Quote}
           title="Citation"
-          active={editor.isActive("blockquote")}
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
         />
 
         <ToolbarButton
           icon={Code}
           title="Code"
-          active={editor.isActive("codeBlock")}
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         />
 
@@ -144,6 +143,13 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
           icon={Minus}
           title="Séparateur"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
+        />
+
+        <ToolbarButton
+          icon={Trash2}
+          title="Vider le contenu"
+          danger
+          onClick={() => editor.commands.clearContent(true)}
         />
 
         <div className="flex-1" />
