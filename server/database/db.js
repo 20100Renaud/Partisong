@@ -2,6 +2,7 @@ const sqlite3 = require("sqlite3").verbose();
 const fs = require("fs");
 const path = require("path");
 
+const { DEFAULT_GROOVE } = require("../../shared/groove.js");
 const lyricsSeedPath = path.resolve(__dirname, "../../data/lyricsSeed.json");
 const lyricsSeed = JSON.parse(fs.readFileSync(lyricsSeedPath, "utf8"));
 
@@ -94,12 +95,6 @@ const progressionSeed = [
   },
 ];
 
-const grooveSeed = {
-  beats: ["1", "2", "3", "4", "5", "6", "7", "8"],
-  pattern: ["B", "", "x", "", "", "x", "x", "x"],
-  strumming: ["↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑"],
-};
-
 function seedDatabase() {
   // SONG
   db.run(
@@ -122,9 +117,9 @@ function seedDatabase() {
       `,
         [
           songId,
-          JSON.stringify(grooveSeed.beats),
-          JSON.stringify(grooveSeed.pattern),
-          JSON.stringify(grooveSeed.strumming),
+          JSON.stringify(DEFAULT_GROOVE.beats),
+          JSON.stringify(DEFAULT_GROOVE.pattern),
+          JSON.stringify(DEFAULT_GROOVE.strumming),
         ],
       );
 
@@ -315,7 +310,7 @@ db.serialize(() => {
       }
     },
   );
-  
+
   db.get("SELECT COUNT(*) as count FROM songs", (err, row) => {
     if (row.count === 0) {
       seedDatabase();

@@ -198,7 +198,7 @@ export default function DescriptionPage_Header({
                   {song.groove.beats.map((beat, i) => (
                     <input
                       key={i}
-                      value={song.groove.pattern[i]}
+                      value={song.groove.pattern?.[i] ?? ""}
                       onChange={(e) => updatePattern(i, e.target.value)}
                       className={getGrooveItemClass(i)}
                     />
@@ -213,7 +213,7 @@ export default function DescriptionPage_Header({
                   {song.groove.beats.map((beat, i) => (
                     <input
                       key={i}
-                      value={song.groove.strumming[i]}
+                      value={song.groove.strumming?.[i] ?? ""}
                       onChange={(e) => updateStrum(i, e.target.value)}
                       className={getGrooveItemClass(i)}
                     />

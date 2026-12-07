@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const db = require("../database/db");
 
+const { DEFAULT_GROOVE } = require("../../shared/groove.js");
+
 // GET ALL SONGS
 router.get("/", (req, res) => {
   db.all(
@@ -215,12 +217,6 @@ router.patch("/:id/groove", (req, res) => {
 router.post("/", (req, res) => {
   const { title, artist, capo, columnCount = 2 } = req.body;
 
-  const grooveSeed = {
-    beats: ["1", "2", "3", "4", "5", "6", "7", "8"],
-    pattern: ["B", "", "x", "", "", "x", "x", "x"],
-    strumming: ["↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑"],
-  };
-
   const defaultProgressions = [
     {
       label: "Intro",
@@ -277,9 +273,9 @@ router.post("/", (req, res) => {
         `,
         [
           songId,
-          JSON.stringify(grooveSeed.beats),
-          JSON.stringify(grooveSeed.pattern),
-          JSON.stringify(grooveSeed.strumming),
+          JSON.stringify(DEFAULT_GROOVE.beats),
+          JSON.stringify(DEFAULT_GROOVE.pattern),
+          JSON.stringify(DEFAULT_GROOVE.strumming),
         ],
         function (err) {
           if (err) {
@@ -370,7 +366,7 @@ router.post("/", (req, res) => {
               artist: artist || "Artiste",
               capo: capo ?? 0,
               hasGroove: true,
-              groove: grooveSeed,
+              groove: DEFAULT_GROOVE,
               columnCount,
             });
           });

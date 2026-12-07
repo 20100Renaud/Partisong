@@ -21,13 +21,27 @@ export default function Header({ song }) {
   const beats = safeParse(song.groove?.beats);
   const pattern = safeParse(song.groove?.pattern);
   const strumming = safeParse(song.groove?.strumming);
-  const grooveGridCols =
-    {
+  const getGridCols = (length) =>
+    ({
       3: "grid-cols-3",
       4: "grid-cols-4",
       6: "grid-cols-6",
       8: "grid-cols-8",
-    }[beats.length] ?? "grid-cols-4";
+    })[length] ?? "grid-cols-4";
+
+  const grooveLength = beats.length;
+  const grooveGridCols = getGridCols(grooveLength);
+
+  const patternValues = Array.from(
+    { length: grooveLength },
+    (_, i) => pattern[i] ?? "",
+  );
+
+  const strummingValues = Array.from(
+    { length: grooveLength },
+    (_, i) => strumming[i] ?? "",
+  );
+
   const capoLineWidth =
     {
       3: "w-2",
@@ -83,32 +97,32 @@ export default function Header({ song }) {
             {song.hasGroove !== false && (
               <div className="flex-1 flex items-center">
                 <div className="font-bold w-fit">
-                  {/* beats */}
+                  {/* BEATS */}
                   <div className="px-3">
                     <div className={`grid ${grooveGridCols} gap-2 text-center`}>
-                      {beats.map((n) => (
-                        <div key={n}>{n}</div>
+                      {beats.map((n, i) => (
+                        <div key={i}>{n}</div>
                       ))}
                     </div>
                   </div>
 
-                  {/* pattern */}
-                  <div className="bg-black text-white rounded-lg px-3">
+                  {/* PATTERN */}
+                  <div className="bg-black text-white rounded-lg px-3 w-full">
                     <div
                       className={`grid ${grooveGridCols} gap-2 -mb-1 text-center`}
                     >
-                      {pattern.map((v, i) => (
+                      {patternValues.map((v, i) => (
                         <div key={i}>{v}</div>
                       ))}
                     </div>
                   </div>
 
-                  {/* strumming */}
+                  {/* STRUMMING */}
                   <div className="px-3">
                     <div
                       className={`grid ${grooveGridCols} gap-2 text-xl text-center`}
                     >
-                      {strumming.map((v, i) => (
+                      {strummingValues.map((v, i) => (
                         <div key={i}>{v}</div>
                       ))}
                     </div>

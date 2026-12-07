@@ -280,8 +280,16 @@ export default function DescriptionPage(props) {
 
     const groove = {
       beats: Array.from({ length: n }, (_, i) => (i + 1).toString()),
-      pattern: currentGroove.pattern ?? [],
-      strumming: currentGroove.strumming ?? [],
+
+      pattern: Array.from(
+        { length: n },
+        (_, i) => currentGroove.pattern?.[i] ?? "",
+      ),
+
+      strumming: Array.from(
+        { length: n },
+        (_, i) => currentGroove.strumming?.[i] ?? "",
+      ),
     };
 
     updateGroove(groove);

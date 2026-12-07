@@ -1,4 +1,6 @@
 import lyricsSeed from "../../data/lyricsSeed.json";
+import { DEFAULT_GROOVE } from "../../shared/groove.js";
+
 
 function getLyricsBlock(position, progressionId) {
   const block = lyricsSeed.find((block) => block.position === position);
@@ -25,11 +27,7 @@ export const demoSongs = [
     artist: "Kaolin",
     capo: 3,
 
-    groove: {
-      beats: ["1", "2", "3", "4", "5", "6", "7", "8"],
-      pattern: ["B", "", "x", "", "", "x", "x", "x"],
-      strumming: ["↓", "↑", "↓", "↑", "↓", "↑", "↓", "↑"],
-    },
+    groove: structuredClone(DEFAULT_GROOVE),
 
     progressions: [
       {
