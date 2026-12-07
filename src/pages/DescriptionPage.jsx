@@ -4,6 +4,7 @@ import { styles, ui, themes } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
 import { getSong, DEMO_MODE } from "../api";
 import DescriptionPage_Header from "../components/DescriptionPage_Header";
+import { DEFAULT_GROOVE } from "../../shared/groove.js";
 import { Trash2, ChevronUp, ChevronDown, Eye, EyeOff } from "lucide-react";
 
 export default function DescriptionPage(props) {
@@ -288,7 +289,8 @@ export default function DescriptionPage(props) {
 
       strumming: Array.from(
         { length: n },
-        (_, i) => currentGroove.strumming?.[i] ?? "",
+        (_, i) =>
+          currentGroove.strumming?.[i] ?? DEFAULT_GROOVE.strumming[i] ?? "",
       ),
     };
 

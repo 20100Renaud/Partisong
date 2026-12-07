@@ -12,9 +12,10 @@ export default function DescriptionPage_Header({
   toggleGroove,
 }) {
   const [capoInput, setCapoInput] = useState(String(song.capo ?? ""));
-  const grooveItemWidth = song.groove.beats.length === 4 ? "w-10" : "w-5";
+  const grooveItemWidth = "w-6";
+
   const getGrooveItemClass = (index) =>
-    `${ui.item} ${grooveItemWidth} ${
+    `${ui.item} ${grooveItemWidth} shrink-0 ${
       index === song.groove.beats.length - 1 ? "border-r-0" : ""
     }`;
 
