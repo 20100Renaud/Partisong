@@ -17,25 +17,22 @@ export default function Dropdown({
   const containerRef = useRef(null);
 
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target)
-      ) {
+    if (!open) return;
+
+    const handleClickOutside = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
         setOpen(false);
       }
-    }
+    };
 
-    function handleKeyDown(event) {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setOpen(false);
       }
-    }
+    };
 
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-    }
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);

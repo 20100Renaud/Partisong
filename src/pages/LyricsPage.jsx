@@ -5,7 +5,6 @@ import LyricsBlockEditor from "../components/LyricsBlockEditor";
 import LyricsPage_Header from "../components/LyricsPage_Header";
 import { ui } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
-import { motion } from "framer-motion";
 import Dropdown from "../components/Dropdown";
 import {
   ChevronUp,
@@ -54,7 +53,6 @@ export default function LyricsPage(props) {
     setOpenBlockId((prev) => (prev === blockId ? null : blockId));
   };
 
-
   // Initialize the first progession
   useEffect(() => {
     if (song?.progressions?.length && !bulkProgressionId) {
@@ -62,14 +60,28 @@ export default function LyricsPage(props) {
     }
   }, [song, bulkProgressionId, setBulkProgressionId]);
 
+  // Temporaire
+  useEffect(() => {
+    const start = performance.now();
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        console.log(
+          "LyricsPage DOM ready:",
+          (performance.now() - start).toFixed(2),
+          "ms",
+        );
+      });
+    });
+  }, []);
+  
   // ADD BLOCK
-  const allBlocks =
-    song?.progressions?.flatMap((p) => p.lyricsBlocks || []) || [];
+  const blocks = (song?.progressions ?? [])
+    .flatMap((p) => p.lyricsBlocks || [])
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   const nextPosition =
-    allBlocks.length > 0
-      ? Math.max(...allBlocks.map((b) => b.position ?? 0)) + 1
-      : 0;
+    blocks.length > 0 ? blocks[blocks.length - 1].position + 1 : 0;
 
   async function addBlock() {
     if (DEMO_MODE) return;
@@ -251,11 +263,6 @@ export default function LyricsPage(props) {
       })),
     }));
   }
-
-  // STORE POSITIONS
-  const blocks = [
-    ...(song?.progressions ?? []).flatMap((p) => p.lyricsBlocks || []),
-  ].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   if (!song) return <div>Loading...</div>;
 
@@ -470,20 +477,7 @@ export default function LyricsPage(props) {
           if (!progression) return null;
 
           return (
-            <motion.div
-              key={block.id}
-              layout="position"
-              transition={{
-                layout: {
-                  duration: 0.2,
-                  ease: "easeInOut",
-                },
-              }}
-              className="relative"
-              style={{
-                marginBottom: `${(block.mb ?? 0) * 4}px`,
-              }}
-            >
+            <div key={block.id} className="relative">
               <LyricsBlockEditor
                 block={block}
                 progression={progression}
@@ -504,7 +498,7 @@ export default function LyricsPage(props) {
                 canMoveUp={index > 0}
                 canMoveDown={index < blocks.length - 1}
               />
-            </motion.div>
+            </div>
           );
         })}
       </div>

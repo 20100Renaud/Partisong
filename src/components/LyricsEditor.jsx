@@ -33,21 +33,28 @@ function ToolbarButton({ icon: Icon, onClick, title, danger }) {
 }
 
 export default function LyricsEditor({ content = "", onChange, onBlur }) {
-  const editor = useEditor({
-    extensions: [StarterKit],
-    content,
-    onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
-    },
-    onBlur: ({ editor }) => {
-      onBlur?.(editor.getHTML());
-    },
-    editorProps: {
-      attributes: {
-        class: "tiptap outline-none px-2 text-white leading-normal",
+  const editor = useEditor(
+    {
+      extensions: [StarterKit],
+      content,
+      immediatelyRender: false,
+
+      onUpdate: ({ editor }) => {
+        onChange?.(editor.getHTML());
+      },
+
+      onBlur: ({ editor }) => {
+        onBlur?.(editor.getHTML());
+      },
+
+      editorProps: {
+        attributes: {
+          class: "tiptap outline-none px-2 text-white leading-normal",
+        },
       },
     },
-  });
+    [],
+  );
 
   useEffect(() => {
     if (!editor) return;

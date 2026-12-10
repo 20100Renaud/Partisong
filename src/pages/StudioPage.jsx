@@ -11,17 +11,19 @@ import { getSong, DEMO_MODE } from "../api";
 
 const DescriptionPage = lazy(() => import("./DescriptionPage"));
 const LyricsPage = lazy(() => import("./LyricsPage"));
+const preloadLyricsPage = () => import("./LyricsPage");
 const PrintPage = lazy(() => import("./PrintPage"));
 
 export default function StudioPage({ toggleFullscreen }) {
   const { id } = useParams();
-  const [loadedId, setLoadedId] = useState(null);
-  const effectiveView = isDesktop && view === "preview" ? "description" : view;
 
+  const [loadedId, setLoadedId] = useState(null);
   const [song, setSong] = useState(null);
   const [view, setView] = useState("description");
   const [zoom, setZoom] = useState(1);
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1480);
+
+  const effectiveView = isDesktop && view === "preview" ? "description" : view;
   const [columnCount, setColumnCount] = useState(2);
 
   const previewRef = useRef(null);
@@ -43,12 +45,23 @@ export default function StudioPage({ toggleFullscreen }) {
   const FIT_MARGIN = 32;
   const DEMO_SPACE = 40;
 
+  useEffect(() => {
+    import("./LyricsPage");
+  }, []);
+  
   // DATA
   useEffect(() => {
     let cancelled = false;
+    const start = performance.now();
 
     getSong(id)
+
       .then((data) => {
+        console.log(
+          "Song data loaded:",
+          (performance.now() - start).toFixed(2),
+          "ms",
+        );
         if (cancelled) return;
 
         setSong(data);
@@ -339,6 +352,8 @@ export default function StudioPage({ toggleFullscreen }) {
 
           {/* CHANSONG */}
           <button
+            onMouseEnter={preloadLyricsPage}
+            onFocus={preloadLyricsPage}
             onClick={() => setView("lyrics")}
             className={`${ui.buttonSm}
               px-4 py-2 rounded-xl cursor-pointer

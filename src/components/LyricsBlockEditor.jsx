@@ -307,33 +307,34 @@ export default function LyricsBlockEditor({
       >
         <div className="overflow-hidden">
           {/* LYRICS */}
-          {isTab ? (
-            <textarea
-              ref={textareaRef}
-              value={block.content || ""}
-              onChange={(e) => onContentChange(block.id, e.target.value)}
-              onBlur={(e) => onContentBlur(block.id, e.target.value)}
-              wrap="off"
-              spellCheck={false}
-              rows={8}
-              className={`
-                ${ui.input}
-                w-full
-                leading-tight
-                py-2
-                resize-y
-                font-mono
-                whitespace-pre
-                overflow-x-auto
-              `}
-            />
-          ) : (
-            <LyricsEditor
-              content={block.content || ""}
-              onChange={(value) => onContentChange(block.id, value)}
-              onBlur={(value) => onContentBlur(block.id, value)}
-            />
-          )}
+          {isOpen &&
+            (isTab ? (
+              <textarea
+                ref={textareaRef}
+                value={block.content || ""}
+                onChange={(e) => onContentChange(block.id, e.target.value)}
+                onBlur={(e) => onContentBlur(block.id, e.target.value)}
+                wrap="off"
+                spellCheck={false}
+                rows={8}
+                className={`
+                  ${ui.input}
+                  w-full
+                  leading-tight
+                  py-2
+                  resize-y
+                  font-mono
+                  whitespace-pre
+                  overflow-x-auto
+                `}
+              />
+            ) : (
+              <LyricsEditor
+                content={block.content || ""}
+                onChange={(value) => onContentChange(block.id, value)}
+                onBlur={(value) => onContentBlur(block.id, value)}
+              />
+            ))}
         </div>
       </div>
     </div>
