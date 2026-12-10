@@ -1,4 +1,4 @@
-import { styles, ui } from "../styles/styles";
+import { styles } from "../styles/styles";
 
 export default function LyricsPage_Header({
   toggleFullscreen,

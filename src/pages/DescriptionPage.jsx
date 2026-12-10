@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { styles, ui, themes } from "../styles/styles";
+import { ui, themes } from "../styles/styles";
 import { ConfirmModal } from "../components/Modal";
 import { getSong, DEMO_MODE } from "../api";
 import DescriptionPage_Header from "../components/DescriptionPage_Header";
@@ -8,7 +8,6 @@ import { DEFAULT_GROOVE } from "../../shared/groove.js";
 import { Trash2, ChevronUp, ChevronDown, Eye, EyeOff } from "lucide-react";
 
 export default function DescriptionPage(props) {
-  const [animatingId, setAnimatingId] = useState(null);
   const embedded = props.embedded ?? false;
   const [localSong, setLocalSong] = useState(null);
   const setSong = embedded ? props.setSong : setLocalSong;
@@ -297,15 +296,6 @@ export default function DescriptionPage(props) {
     updateGroove(groove);
   }
 
-  // UPDATE LYRICS
-  function updateLyrics(index, value) {
-    const updated = structuredClone(song);
-
-    updated.progressions[index].lyrics = value;
-
-    setSong(updated);
-  }
-
   // DELETE SONG
   async function deleteProgression(id) {
     if (DEMO_MODE) return;
@@ -395,13 +385,6 @@ export default function DescriptionPage(props) {
 
                       const isOpen = openThemeId === progression.id;
                       setOpenThemeId(isOpen ? null : progression.id);
-
-                      if (!isOpen) {
-                        setAnimatingId(progression.id);
-                        setTimeout(() => {
-                          setAnimatingId(null);
-                        }, 200);
-                      }
                     }}
                     className={`
 

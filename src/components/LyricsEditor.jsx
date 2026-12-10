@@ -17,6 +17,21 @@ import {
   Trash2,
 } from "lucide-react";
 
+function ToolbarButton({ icon: Icon, onClick, title, danger }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`p-2 rounded hover:bg-zinc-700 transition ${
+        danger ? "text-red-500 hover:text-red-400" : "text-white"
+      }`}
+    >
+      <Icon size={16} />
+    </button>
+  );
+}
+
 export default function LyricsEditor({ content = "", onChange, onBlur }) {
   const editor = useEditor({
     extensions: [StarterKit],
@@ -29,13 +44,11 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
     },
     editorProps: {
       attributes: {
-        class:
-          "tiptap min-h-[150px] outline-none px-4 py-4 text-white leading-relaxed",
+        class: "tiptap outline-none px-2 text-white leading-normal",
       },
     },
   });
 
-  // Synchroniser les changements venant du parent
   useEffect(() => {
     if (!editor) return;
 
@@ -48,30 +61,8 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
 
   if (!editor) return null;
 
-  const buttonClass = (active = false) =>
-    `p-2 rounded-lg transition-colors ${
-      active
-        ? "bg-purple-600 text-white"
-        : "text-zinc-300 hover:bg-zinc-700 hover:text-white"
-    }`;
 
-  const ToolbarButton = ({ icon: Icon, onClick, title, danger }) => (
-    <button
-      type="button"
-      title={title}
-      onClick={onClick}
-      className={`
-      p-2 rounded-lg transition-colors cursor-pointer
-      ${
-        danger
-          ? "text-red-400 hover:bg-red-500/20 hover:text-red-300"
-          : "text-zinc-300 hover:bg-zinc-700 hover:text-white"
-      }
-    `}
-    >
-      <Icon size={18} />
-    </button>
-  );
+
 
   return (
     <div className="w-full rounded-xl border border-zinc-700 bg-zinc-900 overflow-hidden">
@@ -168,7 +159,7 @@ export default function LyricsEditor({ content = "", onChange, onBlur }) {
       </div>
 
       {/* EDITOR */}
-      <EditorContent editor={editor} />
+        <EditorContent editor={editor} />
 
       {/* FOOTER */}
       <div className="flex justify-between px-4 py-2 border-t border-zinc-700 text-xs text-zinc-500">

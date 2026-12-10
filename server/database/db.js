@@ -18,43 +18,43 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 db.run("PRAGMA foreign_keys = ON");
 
-const themes = [
-  {
-    name: "red",
-    textColor: "text-red-500",
-    borderColor: "border-red-500",
-    bgColor: "bg-red-500/10",
-    badgeColor: "bg-red-500",
-  },
-  {
-    name: "green",
-    textColor: "text-green-500",
-    borderColor: "border-green-500",
-    bgColor: "bg-green-500/10",
-    badgeColor: "bg-green-500",
-  },
-  {
-    name: "blue",
-    textColor: "text-blue-500",
-    borderColor: "border-blue-500",
-    bgColor: "bg-blue-500/10",
-    badgeColor: "bg-blue-500",
-  },
-  {
-    name: "purple",
-    textColor: "text-purple-500",
-    borderColor: "border-purple-500",
-    bgColor: "bg-purple-500/10",
-    badgeColor: "bg-purple-500",
-  },
-  {
-    name: "yellow",
-    textColor: "text-yellow-500",
-    borderColor: "border-yellow-500",
-    bgColor: "bg-yellow-500/10",
-    badgeColor: "bg-yellow-500",
-  },
-];
+// const themes = [
+//   {
+//     name: "red",
+//     textColor: "text-red-500",
+//     borderColor: "border-red-500",
+//     bgColor: "bg-red-500/10",
+//     badgeColor: "bg-red-500",
+//   },
+//   {
+//     name: "green",
+//     textColor: "text-green-500",
+//     borderColor: "border-green-500",
+//     bgColor: "bg-green-500/10",
+//     badgeColor: "bg-green-500",
+//   },
+//   {
+//     name: "blue",
+//     textColor: "text-blue-500",
+//     borderColor: "border-blue-500",
+//     bgColor: "bg-blue-500/10",
+//     badgeColor: "bg-blue-500",
+//   },
+//   {
+//     name: "purple",
+//     textColor: "text-purple-500",
+//     borderColor: "border-purple-500",
+//     bgColor: "bg-purple-500/10",
+//     badgeColor: "bg-purple-500",
+//   },
+//   {
+//     name: "yellow",
+//     textColor: "text-yellow-500",
+//     borderColor: "border-yellow-500",
+//     bgColor: "bg-yellow-500/10",
+//     badgeColor: "bg-yellow-500",
+//   },
+// ];
 
 const progressionSeed = [
   {

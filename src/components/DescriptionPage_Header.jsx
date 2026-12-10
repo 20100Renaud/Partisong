@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { styles, ui } from "../styles/styles";
 import { DEMO_MODE } from "../api";
 
@@ -11,7 +11,6 @@ export default function DescriptionPage_Header({
   updateStrum,
   toggleGroove,
 }) {
-  const [capoInput, setCapoInput] = useState(String(song.capo ?? ""));
   const grooveItemWidth = "w-6";
 
   const getGrooveItemClass = (index) =>
@@ -20,9 +19,13 @@ export default function DescriptionPage_Header({
     }`;
 
   // INITIATE CAPO
-  useEffect(() => {
+  const [capoInput, setCapoInput] = useState(String(song.capo ?? ""));
+  const [previousCapo, setPreviousCapo] = useState(song.capo);
+
+  if (song.capo !== previousCapo) {
+    setPreviousCapo(song.capo);
     setCapoInput(String(song.capo ?? ""));
-  }, [song.capo]);
+  }
 
   // UPDATE SONG
   async function updateSong(field, value) {
@@ -53,7 +56,7 @@ export default function DescriptionPage_Header({
   }
 
   // SWITCH GROOVE STYLE
-  const getGrooveToggleClass = (value, index) => {
+  const getGrooveToggleClass = (value) => {
     const active = song.groove?.beats?.length === value;
 
     return `

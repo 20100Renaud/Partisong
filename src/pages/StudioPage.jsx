@@ -1,18 +1,22 @@
+import { lazy, Suspense, useEffect, useState, useMemo, useRef } from "react";
+
 import { useParams, Link } from "react-router-dom";
-import { useEffect, useState, useMemo, useRef } from "react";
-import DescriptionPage from "./DescriptionPage";
-import LyricsPage from "./LyricsPage";
-import PrintPage from "./PrintPage";
+
 import { House, MoveHorizontal, Maximize, ExternalLink } from "lucide-react";
+
 import { PAGE_WIDTH, PAGE_HEIGHT } from "../constants/page";
 import DemoBadge from "../components/DemoBadge";
 import { ui } from "../styles/styles";
-import html2canvas from "html2canvas-pro";
 import { getSong, DEMO_MODE } from "../api";
-import jsPDF from "jspdf";
+
+const DescriptionPage = lazy(() => import("./DescriptionPage"));
+const LyricsPage = lazy(() => import("./LyricsPage"));
+const PrintPage = lazy(() => import("./PrintPage"));
 
 export default function StudioPage({ toggleFullscreen }) {
   const { id } = useParams();
+  const [loadedId, setLoadedId] = useState(null);
+  const effectiveView = isDesktop && view === "preview" ? "description" : view;
 
   const [song, setSong] = useState(null);
   const [view, setView] = useState("description");
@@ -41,16 +45,25 @@ export default function StudioPage({ toggleFullscreen }) {
 
   // DATA
   useEffect(() => {
-    getSong(id).then(setSong).catch(console.error);
-  }, [id]);
+    let cancelled = false;
 
-  useEffect(() => {
     getSong(id)
       .then((data) => {
+        if (cancelled) return;
+
         setSong(data);
+        setLoadedId(id);
         setColumnCount(data.columnCount ?? 2);
       })
-      .catch(console.error);
+      .catch((error) => {
+        if (!cancelled) {
+          console.error(error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   // COL NB
@@ -93,19 +106,16 @@ export default function StudioPage({ toggleFullscreen }) {
     };
   }, []);
 
-
-  // DEFAULT DESCRIPTION PAGE
-  useEffect(() => {
-    if (isDesktop && view === "preview") {
-      setView("description");
-    }
-  }, [isDesktop, view]);
-
   // EXPORT PDF
   const exportPDF = async () => {
     if (!printRef.current) return;
 
     try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas-pro"),
+        import("jspdf"),
+      ]);
+
       const canvas = await html2canvas(printRef.current, {
         scale: 2,
         useCORS: true,
@@ -134,7 +144,11 @@ export default function StudioPage({ toggleFullscreen }) {
   const exportWebP = async () => {
     if (!printRef.current) return;
 
+    let url;
+
     try {
+      const { default: html2canvas } = await import("html2canvas-pro");
+
       const canvas = await html2canvas(printRef.current, {
         scale: 2,
         useCORS: true,
@@ -150,7 +164,7 @@ export default function StudioPage({ toggleFullscreen }) {
         throw new Error("Impossible de générer l'image WebP.");
       }
 
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
       link.href = url;
@@ -158,12 +172,15 @@ export default function StudioPage({ toggleFullscreen }) {
 
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
-
-      URL.revokeObjectURL(url);
+      link.remove();
     } catch (error) {
       console.error("Erreur export WebP :", error);
       alert("Impossible de générer l'image WebP.");
+    } finally {
+      if (url) {
+        // Allow the browser time to start the download.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     }
   };
 
@@ -274,7 +291,7 @@ export default function StudioPage({ toggleFullscreen }) {
   }, [song]);
 
   // LOADING
-  if (!song) {
+  if (!song || loadedId !== id) {
     return <div>Loading...</div>;
   }
 
@@ -311,7 +328,7 @@ export default function StudioPage({ toggleFullscreen }) {
             className={`${ui.buttonSm}
               px-4 py-2 rounded-xl cursor-pointer
               ${
-                view === "description"
+                effectiveView === "description"
                   ? ""
                   : "bg-gradient-to-b from-zinc-500 to-zinc-800"
               }
@@ -326,7 +343,7 @@ export default function StudioPage({ toggleFullscreen }) {
             className={`${ui.buttonSm}
               px-4 py-2 rounded-xl cursor-pointer
               ${
-                view === "lyrics"
+                effectiveView === "lyrics"
                   ? ""
                   : "bg-gradient-to-b from-zinc-500 to-zinc-800"
               }
@@ -342,7 +359,7 @@ export default function StudioPage({ toggleFullscreen }) {
               className={`${ui.buttonSm}
                 px-4 py-2 rounded-xl cursor-pointer
                 ${
-                  view === "preview"
+                  effectiveView === "preview"
                     ? ""
                     : "bg-gradient-to-b from-zinc-500 to-zinc-800"
                 }
@@ -358,215 +375,48 @@ export default function StudioPage({ toggleFullscreen }) {
       {DEMO_MODE && <DemoBadge />}
 
       <div className="flex-1 min-h-0">
-        {/* ===========DESKTOP ================ */}
+        <Suspense
+          fallback={<div className="text-white p-4">Chargement...</div>}
+        >
+          {/* ===========DESKTOP ================ */}
 
-        {isDesktop ? (
-          <div className="h-full flex">
-            {/* EDITOR */}
-            <div className="w-1/2 border-r border-zinc-800 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto no-scrollbar">
-                {view === "description" && (
-                  <DescriptionPage
-                    embedded
-                    song={song}
-                    setSong={setSong}
-                    toggleFullscreen={toggleFullscreen}
-                  />
-                )}
-
-                {view === "lyrics" && (
-                  <LyricsPage
-                    embedded
-                    song={song}
-                    setSong={setSong}
-                    toggleFullscreen={toggleFullscreen}
-                    bulkLyrics={bulkLyrics}
-                    setBulkLyrics={setBulkLyrics}
-                    bulkProgressionId={bulkProgressionId}
-                    setBulkProgressionId={setBulkProgressionId}
-                    bulkSelection={bulkSelection}
-                    setBulkSelection={setBulkSelection}
-                    columnCount={columnCount}
-                    setColumnCount={handleColumnCountChange}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* PREVIEW */}
-            <div className="w-1/2 h-full flex flex-col min-h-0">
-              {/* PREVIEW CONTROLS */}
-              <div className="h-14 shrink-0 flex items-center justify-center relative">
-                <div className="flex items-center gap-3">
-                  {/* FIT WIDTH */}
-                  <button
-                    onClick={fitWidth}
-                    className={`${ui.buttonSm} px-4 py-2`}
-                  >
-                    <MoveHorizontal size={18} />
-                  </button>
-
-                  {/* ZOOM */}
-                  <div className="flex flex-col items-center text-white">
-                    <span className="text-sm w-12">
-                      {Math.round(zoom * 100)}%
-                    </span>
-
-                    <input
-                      type="range"
-                      min={0.5}
-                      max={2}
-                      step={0.05}
-                      value={zoom}
-                      onChange={(e) => setZoom(Number(e.target.value))}
-                      className="w-48 accent-purple-500 cursor-pointer"
+          {isDesktop ? (
+            <div className="h-full flex">
+              {/* EDITOR */}
+              <div className="w-1/2 border-r border-zinc-800 flex flex-col min-h-0">
+                <div className="flex-1 overflow-y-auto no-scrollbar">
+                  {effectiveView === "description" && (
+                    <DescriptionPage
+                      embedded
+                      song={song}
+                      setSong={setSong}
+                      toggleFullscreen={toggleFullscreen}
                     />
-                  </div>
+                  )}
 
-                  {/* FIT HEIGHT */}
-                  <button
-                    onClick={fitHeight}
-                    className={`${ui.buttonSm} px-4 py-2`}
-                  >
-                    <Maximize size={18} absoluteStrokeWidth />
-                  </button>
-                </div>
-
-                {/* BTNS EXPORT */}
-                <div className="absolute right-2 flex items-center gap-2">
-                  {/* WEBP */}
-                  <button
-                    onClick={exportWebP}
-                    className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
-                  >
-                    <ExternalLink size={18} />
-                    Image
-                  </button>
-
-                  {/* PDF */}
-                  <button
-                    onClick={exportPDF}
-                    className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
-                  >
-                    <ExternalLink size={18} />
-                    PDF
-                  </button>
+                  {effectiveView === "lyrics" && (
+                    <LyricsPage
+                      embedded
+                      song={song}
+                      setSong={setSong}
+                      toggleFullscreen={toggleFullscreen}
+                      bulkLyrics={bulkLyrics}
+                      setBulkLyrics={setBulkLyrics}
+                      bulkProgressionId={bulkProgressionId}
+                      setBulkProgressionId={setBulkProgressionId}
+                      bulkSelection={bulkSelection}
+                      setBulkSelection={setBulkSelection}
+                      columnCount={columnCount}
+                      setColumnCount={handleColumnCountChange}
+                    />
+                  )}
                 </div>
               </div>
 
               {/* PREVIEW */}
-              <div
-                ref={previewRef}
-                className="flex-1 min-h-0 overflow-auto cursor-grab select-none no-scrollbar"
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseUp}
-              >
-                <div className="min-w-max flex justify-center">
-                  <PrintPage
-                    ref={printRef}
-                    embedded
-                    song={song}
-                    orderedBlocks={orderedBlocks}
-                    zoom={zoom}
-                    columnCount={columnCount}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* ===============MOBILE / TABLET================= */
-
-          <div className="h-full">
-            {/* DESCRIPTION */}
-            {view === "description" && (
-              <div className="h-full flex flex-col">
-                {DEMO_MODE && (
-                  <div
-                    style={{
-                      height: `${DEMO_SPACE / 2}px`,
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
-
-                <div className="h-full overflow-y-auto no-scrollbar">
-                  <DescriptionPage
-                    embedded
-                    song={song}
-                    setSong={setSong}
-                    toggleFullscreen={toggleFullscreen}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* LYRICS */}
-            {view === "lyrics" && (
-              <div className="h-full flex flex-col">
-                {DEMO_MODE && (
-                  <div
-                    style={{
-                      height: `${DEMO_SPACE / 2}px`,
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
-                <div className="flex-1 overflow-y-auto no-scrollbar">
-                  <LyricsPage
-                    embedded
-                    song={song}
-                    setSong={setSong}
-                    toggleFullscreen={toggleFullscreen}
-                    bulkLyrics={bulkLyrics}
-                    setBulkLyrics={setBulkLyrics}
-                    bulkProgressionId={bulkProgressionId}
-                    setBulkProgressionId={setBulkProgressionId}
-                    bulkSelection={bulkSelection}
-                    setBulkSelection={setBulkSelection}
-                    columnCount={columnCount}
-                    setColumnCount={handleColumnCountChange}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* PREVIEW */}
-            {view === "preview" && (
-              <div className="h-full flex flex-col">
-                {DEMO_MODE && (
-                  <div
-                    style={{
-                      height: `${DEMO_SPACE}px`,
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
-                {/* PREVIEW */}
-                <div
-                  ref={previewRef}
-                  className="flex-1 overflow-auto cursor-grab select-none no-scrollbar"
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onMouseUp={handleMouseUp}
-                  onMouseLeave={handleMouseUp}
-                >
-                  <div className="min-w-max flex justify-center">
-                    <PrintPage
-                      ref={printRef}
-                      embedded
-                      song={song}
-                      orderedBlocks={orderedBlocks}
-                      zoom={zoom}
-                      columnCount={columnCount}
-                    />
-                  </div>
-                </div>
-
+              <div className="w-1/2 h-full flex flex-col min-h-0">
                 {/* PREVIEW CONTROLS */}
-                <div className="h-14 border-b border-zinc-800 shrink-0 flex items-center justify-center">
+                <div className="h-14 shrink-0 flex items-center justify-center relative">
                   <div className="flex items-center gap-3">
                     {/* FIT WIDTH */}
                     <button
@@ -589,7 +439,7 @@ export default function StudioPage({ toggleFullscreen }) {
                         step={0.05}
                         value={zoom}
                         onChange={(e) => setZoom(Number(e.target.value))}
-                        className="w-48 max-[650px]:w-34 accent-purple-500 cursor-pointer"
+                        className="w-48 accent-purple-500 cursor-pointer"
                       />
                     </div>
 
@@ -600,32 +450,203 @@ export default function StudioPage({ toggleFullscreen }) {
                     >
                       <Maximize size={18} absoluteStrokeWidth />
                     </button>
+                  </div>
 
-                    {/* BTNS EXPORT */}
-                    <>
-                      {/* WEBP */}
-                      <button
-                        onClick={exportWebP}
-                        className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
-                      >
-                        Image
-                      </button>
+                  {/* BTNS EXPORT */}
+                  <div className="absolute right-2 flex items-center gap-2">
+                    {/* WEBP */}
+                    <button
+                      onClick={exportWebP}
+                      className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                    >
+                      <ExternalLink size={18} />
+                      WebP
+                    </button>
 
-                      {/* PDF */}
-                      <button
-                        onClick={exportPDF}
-                        className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
-                      >
-                        <ExternalLink size={18} />
-                        PDF
-                      </button>
-                    </>
+                    {/* PDF */}
+                    <button
+                      onClick={exportPDF}
+                      className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                    >
+                      <ExternalLink size={18} />
+                      PDF
+                    </button>
+                  </div>
+                </div>
+
+                {/* PREVIEW */}
+                <div
+                  ref={previewRef}
+                  className="flex-1 min-h-0 overflow-auto cursor-grab select-none no-scrollbar"
+                  onMouseDown={handleMouseDown}
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={handleMouseUp}
+                  onMouseLeave={handleMouseUp}
+                >
+                  <div className="min-w-max flex justify-center">
+                    <PrintPage
+                      ref={printRef}
+                      embedded
+                      song={song}
+                      orderedBlocks={orderedBlocks}
+                      zoom={zoom}
+                      columnCount={columnCount}
+                    />
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          ) : (
+            /* ===============MOBILE / TABLET================= */
+
+            <div className="h-full">
+              {/* DESCRIPTION */}
+              {effectiveView === "description" && (
+                <div className="h-full flex flex-col">
+                  {DEMO_MODE && (
+                    <div
+                      style={{
+                        height: `${DEMO_SPACE / 2}px`,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+
+                  <div className="h-full overflow-y-auto no-scrollbar">
+                    <DescriptionPage
+                      embedded
+                      song={song}
+                      setSong={setSong}
+                      toggleFullscreen={toggleFullscreen}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* LYRICS */}
+              {effectiveView === "lyrics" && (
+                <div className="h-full flex flex-col">
+                  {DEMO_MODE && (
+                    <div
+                      style={{
+                        height: `${DEMO_SPACE / 2}px`,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                  <div className="flex-1 overflow-y-auto no-scrollbar">
+                    <LyricsPage
+                      embedded
+                      song={song}
+                      setSong={setSong}
+                      toggleFullscreen={toggleFullscreen}
+                      bulkLyrics={bulkLyrics}
+                      setBulkLyrics={setBulkLyrics}
+                      bulkProgressionId={bulkProgressionId}
+                      setBulkProgressionId={setBulkProgressionId}
+                      bulkSelection={bulkSelection}
+                      setBulkSelection={setBulkSelection}
+                      columnCount={columnCount}
+                      setColumnCount={handleColumnCountChange}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* PREVIEW */}
+              {effectiveView === "preview" && (
+                <div className="h-full flex flex-col">
+                  {DEMO_MODE && (
+                    <div
+                      style={{
+                        height: `${DEMO_SPACE}px`,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                  {/* PREVIEW */}
+                  <div
+                    ref={previewRef}
+                    className="flex-1 overflow-auto cursor-grab select-none no-scrollbar"
+                    onMouseDown={handleMouseDown}
+                    onMouseMove={handleMouseMove}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
+                  >
+                    <div className="min-w-max flex justify-center">
+                      <PrintPage
+                        ref={printRef}
+                        embedded
+                        song={song}
+                        orderedBlocks={orderedBlocks}
+                        zoom={zoom}
+                        columnCount={columnCount}
+                      />
+                    </div>
+                  </div>
+
+                  {/* PREVIEW CONTROLS */}
+                  <div className="h-14 border-b border-zinc-800 shrink-0 flex items-center justify-center">
+                    <div className="flex items-center gap-3">
+                      {/* FIT WIDTH */}
+                      <button
+                        onClick={fitWidth}
+                        className={`${ui.buttonSm} px-4 py-2`}
+                      >
+                        <MoveHorizontal size={18} />
+                      </button>
+
+                      {/* ZOOM */}
+                      <div className="flex flex-col items-center text-white">
+                        <span className="text-sm w-12">
+                          {Math.round(zoom * 100)}%
+                        </span>
+
+                        <input
+                          type="range"
+                          min={0.5}
+                          max={2}
+                          step={0.05}
+                          value={zoom}
+                          onChange={(e) => setZoom(Number(e.target.value))}
+                          className="w-48 max-[650px]:w-34 accent-purple-500 cursor-pointer"
+                        />
+                      </div>
+
+                      {/* FIT HEIGHT */}
+                      <button
+                        onClick={fitHeight}
+                        className={`${ui.buttonSm} px-4 py-2`}
+                      >
+                        <Maximize size={18} absoluteStrokeWidth />
+                      </button>
+
+                      {/* BTNS EXPORT */}
+                      <>
+                        {/* WEBP */}
+                        <button
+                          onClick={exportWebP}
+                          className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                        >
+                          WebP
+                        </button>
+
+                        {/* PDF */}
+                        <button
+                          onClick={exportPDF}
+                          className={`${ui.buttonSm} px-2 py-2 gap-1.5 text-sm`}
+                        >
+                          <ExternalLink size={18} />
+                          PDF
+                        </button>
+                      </>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </Suspense>
       </div>
     </div>
   );

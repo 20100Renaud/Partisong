@@ -155,7 +155,7 @@ export default function DragReorderList({
     await onReorder(finalOrder);
   }
 
-  function handlePointerCancel(event) {
+  function handlePointerCancel() {
     const dragState = dragStateRef.current;
 
     if (!dragState) return;

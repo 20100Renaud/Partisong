@@ -23,6 +23,12 @@
   }
 }
 
+.page-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
 .animate-slide-up {
   animation: slide-up 0.18s ease-out;
 }
@@ -54,12 +60,13 @@ mark {
 /* Tiptap editor */
 
 .tiptap {
-  min-height: 250px;
+  min-height: 100px;
   outline: none;
 }
 
 .tiptap p {
-  margin: 0.5rem 0;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .tiptap h1 {
@@ -91,8 +98,6 @@ mark {
 }
 
 .tiptap blockquote {
-  border-left: 3px solid #a855f7;
-  padding-left: 1rem;
   margin: 1rem 0;
   color: #a1a1aa;
 }
@@ -121,4 +126,109 @@ mark {
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+/* Citations - Éditeur */
+.tiptap blockquote {
+  margin: 1rem 0;
+  color: #a1a1aa;
+  font-style: italic;
+}
+
+.tiptap blockquote p:first-child::before {
+  content: "« ";
+}
+
+.tiptap blockquote p:last-child::after {
+  content: " »";
+}
+
+/* Citations - Preview */
+.lyrics-preview blockquote {
+  margin: 0.75rem 0;
+  color: #71717a;
+  font-style: italic;
+}
+
+.lyrics-preview blockquote p:first-child::before {
+  content: "« ";
+}
+
+.lyrics-preview blockquote p:last-child::after {
+  content: " »";
+}
+
+/* Lyrics Preview */
+
+.lyrics-preview {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.lyrics-preview p {
+  margin: 0;
+}
+
+/* Headings */
+.lyrics-preview h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0.35rem;
+  line-height: 1.3;
+}
+
+.lyrics-preview h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.6rem 0 0.3rem;
+  line-height: 1.3;
+}
+
+.lyrics-preview h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* Lists */
+.lyrics-preview ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.lyrics-preview ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.lyrics-preview li {
+  display: list-item;
+}
+
+/* Blockquote */
+.lyrics-preview blockquote {
+  margin: 0.75rem 0;
+  color: #71717a;
+}
+
+/* Code */
+.lyrics-preview pre {
+  background: #f4f4f5;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+.lyrics-preview code {
+  background: #e4e4e7;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* Horizontal rule */
+.lyrics-preview hr {
+  border-color: #d4d4d8;
+  margin: 1rem 0;
 }

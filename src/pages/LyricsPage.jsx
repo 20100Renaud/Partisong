@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getSong, DEMO_MODE } from "../api";
 import LyricsBlockEditor from "../components/LyricsBlockEditor";
@@ -22,12 +22,7 @@ export default function LyricsPage(props) {
   const song = embedded ? props.song : localSong;
   const { id } = useParams();
   const toggleFullscreen = props.toggleFullscreen;
-  const [loading, setLoading] = useState(false);
   const [openBlockId, setOpenBlockId] = useState(null);
-  const [confirmState, setConfirmState] = useState({
-    open: false,
-    blockId: null,
-  });
   const [deleteConfirm, setDeleteConfirm] = useState({
     open: false,
     blockId: null,
@@ -35,7 +30,7 @@ export default function LyricsPage(props) {
   const [bulkLoading, setBulkLoading] = useState(false);
   const bulkLyrics = props.bulkLyrics ?? "";
   const setBulkLyrics = props.setBulkLyrics;
-  const [bulkCollapsed, setBulkCollapsed] = useState(true);
+  const [bulkCollapsed, setBulkCollapsed] = useState(!bulkLyrics);
   const bulkProgressionId = props.bulkProgressionId ?? "";
   const setBulkProgressionId = props.setBulkProgressionId;
 
@@ -59,17 +54,13 @@ export default function LyricsPage(props) {
     setOpenBlockId((prev) => (prev === blockId ? null : blockId));
   };
 
-  // Initialize the bulk (closed)
-  useEffect(() => {
-    setBulkCollapsed(!bulkLyrics);
-  }, []);
 
   // Initialize the first progession
   useEffect(() => {
     if (song?.progressions?.length && !bulkProgressionId) {
-      setBulkProgressionId(String(song.progressions[0].id));
+      setBulkProgressionId?.(String(song.progressions[0].id));
     }
-  }, [song, bulkProgressionId]);
+  }, [song, bulkProgressionId, setBulkProgressionId]);
 
   // ADD BLOCK
   const allBlocks =
@@ -262,11 +253,9 @@ export default function LyricsPage(props) {
   }
 
   // STORE POSITIONS
-  const blocks = useMemo(() => {
-    return [...song.progressions.flatMap((p) => p.lyricsBlocks || [])].sort(
-      (a, b) => (a.position ?? 0) - (b.position ?? 0),
-    );
-  }, [song?.progressions]);
+  const blocks = [
+    ...(song?.progressions ?? []).flatMap((p) => p.lyricsBlocks || []),
+  ].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   if (!song) return <div>Loading...</div>;
 

@@ -34,8 +34,8 @@ export default function LyricsBlock({ progression, block }) {
     <div className="relative">
       {/* Badge */}
       {progression.label !== "Tablature" && (
-      <div
-        className={`
+        <div
+          className={`
           absolute
           px-1
           rounded-br-lg
@@ -46,11 +46,11 @@ export default function LyricsBlock({ progression, block }) {
           flex items-center justify-center
           z-10
         `}
-      >
-        {badgeLabel}
-      </div>
+        >
+          {badgeLabel}
+        </div>
       )}
-      
+
       {/* Container */}
       <div
         className={`
@@ -89,7 +89,7 @@ export default function LyricsBlock({ progression, block }) {
           </pre>
         ) : (
           <div
-            className="text-sm whitespace-pre-wrap leading-5"
+            className="lyrics-preview text-sm whitespace-pre-wrap leading-5"
             dangerouslySetInnerHTML={{ __html: block.content }}
           />
         )}
