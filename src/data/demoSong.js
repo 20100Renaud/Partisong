@@ -36,7 +36,7 @@ export const demoSongs = [
 
       {
         id: 2,
-        label: "Verse 1",
+        label: "Couplet 1",
         position: 1,
         theme: "red",
         chords: [
@@ -67,15 +67,6 @@ export const demoSongs = [
             display_label: "short",
           },
           {
-            id: "2-7",
-            progression_id: 2,
-            content: "Lalala",
-            position: 7,
-            show_chords: 0,
-            mb: 0,
-            display_label: "short",
-          },
-          {
             id: "2-9",
             progression_id: 2,
             content:
@@ -91,15 +82,6 @@ export const demoSongs = [
             content:
               "Allez <b>dan</b>se, danse, regarde-moi\nAllez <b>tour</b>ne, tourne, ne t'arrête pas\nAllez <b>par</b>tons vite, si tu veux bien, dès <b>le</b> jour",
             position: 11,
-            show_chords: 0,
-            mb: 0,
-            display_label: "short",
-          },
-          {
-            id: "2-15",
-            progression_id: 2,
-            content: "Lalala",
-            position: 15,
             show_chords: 0,
             mb: 0,
             display_label: "short",
@@ -139,9 +121,9 @@ export const demoSongs = [
 
       {
         id: 3,
-        label: "Verse 2",
+        label: "Couplet 2",
         position: 2,
-        theme: "red",
+        theme: "blue",
         chords: [
           { id: 9, value: "Dm", position: 0 },
           { id: 10, value: "G", position: 1 },
@@ -170,15 +152,6 @@ export const demoSongs = [
             display_label: "short",
           },
           {
-            id: "3-8",
-            progression_id: 3,
-            content: "Lalala",
-            position: 8,
-            show_chords: 0,
-            mb: 4,
-            display_label: "short",
-          },
-          {
             id: "3-10",
             progression_id: 3,
             content:
@@ -194,15 +167,6 @@ export const demoSongs = [
             content:
               "Le <b>soleil</b> brille, profitons-en\nJe <b>t'at</b>tendrai, je t'aime tant\nAlors <b>vas</b>-t'en vite si tu veux bien, sans <b>re</b>tour",
             position: 12,
-            show_chords: 0,
-            mb: 4,
-            display_label: "short",
-          },
-          {
-            id: "3-16",
-            progression_id: 3,
-            content: "Siffle",
-            position: 16,
             show_chords: 0,
             mb: 4,
             display_label: "short",
@@ -231,9 +195,9 @@ export const demoSongs = [
 
       {
         id: 4,
-        label: "Verse 1",
+        label: "Refrain 1",
         position: 3,
-        theme: "red",
+        theme: "purple",
         chords: [
           { id: 13, value: "Am", position: 0 },
           { id: 14, value: "Em", position: 1 },
@@ -252,6 +216,15 @@ export const demoSongs = [
             display_label: "short",
           },
           {
+            id: "4-7",
+            progression_id: 4,
+            content: "Lalala",
+            position: 7,
+            show_chords: 0,
+            mb: 0,
+            display_label: "short",
+          },
+          {
             id: "4-13",
             progression_id: 4,
             content:
@@ -261,14 +234,23 @@ export const demoSongs = [
             mb: 0,
             display_label: "short",
           },
+          {
+            id: "4-15",
+            progression_id: 4,
+            content: "Lalala",
+            position: 15,
+            show_chords: 0,
+            mb: 0,
+            display_label: "short",
+          },
         ],
       },
 
       {
         id: 5,
-        label: "Verse 2",
+        label: "Refrain 2",
         position: 4,
-        theme: "red",
+        theme: "green",
         chords: [
           { id: 17, value: "Dm", position: 0 },
           { id: 18, value: "G", position: 1 },
@@ -280,8 +262,17 @@ export const demoSongs = [
             id: "5-6",
             progression_id: 5,
             content:
-              "Mais <b>pour</b> l'instant ferme tes yeux,\npas<b>se</b> ta main dans tes che<b>veux</b>...",
+              "Mais <b>pour</b> l'instant ferme tes yeux,\npas<b>se</b> ta main dans mes che<b>veux</b>...",
             position: 6,
+            show_chords: 0,
+            mb: 4,
+            display_label: "short",
+          },
+          {
+            id: "5-8",
+            progression_id: 5,
+            content: "Lalala",
+            position: 8,
             show_chords: 0,
             mb: 4,
             display_label: "short",
@@ -296,19 +287,28 @@ export const demoSongs = [
             mb: 4,
             display_label: "short",
           },
+          {
+            id: "5-16",
+            progression_id: 5,
+            content: "Siffle",
+            position: 16,
+            show_chords: 0,
+            mb: 4,
+            display_label: "short",
+          },
         ],
       },
 
       {
         id: 6,
-        label: "Bridge 1",
+        label: "Final",
         position: 5,
-        theme: "blue",
+        theme: "yellow",
         chords: [
-          { id: 21, value: "Dm", position: 0 },
-          { id: 22, value: "G", position: 1 },
-          { id: 23, value: "G", position: 2 },
-          { id: 24, value: "GG", position: 3 },
+          { id: 21, value: "C", position: 0 },
+          { id: 22, value: "Em", position: 1 },
+          { id: 23, value: "Am", position: 2 },
+          { id: 24, value: "Gx2", position: 3 },
         ],
         lyricsBlocks: [
           {
@@ -321,48 +321,6 @@ export const demoSongs = [
             display_label: "full",
           },
         ],
-      },
-
-      {
-        id: 7,
-        label: "Bridge 2",
-        position: 6,
-        theme: "purple",
-        chords: [
-          { id: 25, value: "Dm", position: 0 },
-          { id: 26, value: "G", position: 1 },
-          { id: 27, value: "G", position: 2 },
-          { id: 28, value: "GG", position: 3 },
-        ],
-        lyricsBlocks: [],
-      },
-
-      {
-        id: 8,
-        label: "Verse 1",
-        position: 7,
-        theme: "red",
-        chords: [
-          { id: 29, value: "Dm", position: 0 },
-          { id: 30, value: "G", position: 1 },
-          { id: 31, value: "G", position: 2 },
-          { id: 32, value: "GG", position: 3 },
-        ],
-        lyricsBlocks: [],
-      },
-
-      {
-        id: 9,
-        label: "Verse 2",
-        position: 8,
-        theme: "red",
-        chords: [
-          { id: 33, value: "Dm", position: 0 },
-          { id: 34, value: "G", position: 1 },
-          { id: 35, value: "G", position: 2 },
-          { id: 36, value: "GG", position: 3 },
-        ],
-        lyricsBlocks: [],
       },
     ],
   },
