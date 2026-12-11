@@ -2,7 +2,12 @@ import { lazy, Suspense, useEffect, useState, useMemo, useRef } from "react";
 
 import { useParams, Link } from "react-router-dom";
 
-import { House, MoveHorizontal, Maximize, ExternalLink } from "lucide-react";
+import {
+  House,
+  MoveHorizontal,
+  SquareDimensions,
+  ExternalLink,
+} from "lucide-react";
 
 import { PAGE_WIDTH, PAGE_HEIGHT } from "../constants/page";
 import DemoBadge from "../components/DemoBadge";
@@ -456,7 +461,7 @@ export default function StudioPage({ toggleFullscreen }) {
                       onClick={fitHeight}
                       className={`${ui.buttonSm} px-4 py-2`}
                     >
-                      <Maximize size={18} absoluteStrokeWidth />
+                      <SquareDimensions size={18} absoluteStrokeWidth />
                     </button>
                   </div>
 
@@ -626,7 +631,7 @@ export default function StudioPage({ toggleFullscreen }) {
                         onClick={fitHeight}
                         className={`${ui.buttonSm} px-4 py-2`}
                       >
-                        <Maximize size={18} absoluteStrokeWidth />
+                        <SquareDimensions size={18} absoluteStrokeWidth />
                       </button>
 
                       {/* BTNS EXPORT */}

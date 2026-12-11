@@ -67,6 +67,15 @@ export const demoSongs = [
             display_label: "short",
           },
           {
+            id: "2-7",
+            progression_id: 2,
+            content: "Lalala",
+            position: 7,
+            show_chords: 0,
+            mb: 0,
+            display_label: "short",
+          },
+          {
             id: "2-9",
             progression_id: 2,
             content:
@@ -82,6 +91,15 @@ export const demoSongs = [
             content:
               "Allez <b>dan</b>se, danse, regarde-moi\nAllez <b>tour</b>ne, tourne, ne t'arrête pas\nAllez <b>par</b>tons vite, si tu veux bien, dès <b>le</b> jour",
             position: 11,
+            show_chords: 0,
+            mb: 0,
+            display_label: "short",
+          },
+          {
+            id: "2-15",
+            progression_id: 2,
+            content: "Lalala",
+            position: 15,
             show_chords: 0,
             mb: 0,
             display_label: "short",
@@ -123,7 +141,7 @@ export const demoSongs = [
         id: 3,
         label: "Couplet 2",
         position: 2,
-        theme: "blue",
+        theme: "green",
         chords: [
           { id: 9, value: "Dm", position: 0 },
           { id: 10, value: "G", position: 1 },
@@ -152,6 +170,15 @@ export const demoSongs = [
             display_label: "short",
           },
           {
+            id: "3-8",
+            progression_id: 3,
+            content: "Lalala",
+            position: 8,
+            show_chords: 0,
+            mb: 4,
+            display_label: "short",
+          },
+          {
             id: "3-10",
             progression_id: 3,
             content:
@@ -167,6 +194,15 @@ export const demoSongs = [
             content:
               "Le <b>soleil</b> brille, profitons-en\nJe <b>t'at</b>tendrai, je t'aime tant\nAlors <b>vas</b>-t'en vite si tu veux bien, sans <b>re</b>tour",
             position: 12,
+            show_chords: 0,
+            mb: 4,
+            display_label: "short",
+          },
+          {
+            id: "3-16",
+            progression_id: 3,
+            content: "Siffle",
+            position: 16,
             show_chords: 0,
             mb: 4,
             display_label: "short",
@@ -197,7 +233,7 @@ export const demoSongs = [
         id: 4,
         label: "Refrain 1",
         position: 3,
-        theme: "purple",
+        theme: "blue",
         chords: [
           { id: 13, value: "Am", position: 0 },
           { id: 14, value: "Em", position: 1 },
@@ -216,29 +252,11 @@ export const demoSongs = [
             display_label: "short",
           },
           {
-            id: "4-7",
-            progression_id: 4,
-            content: "Lalala",
-            position: 7,
-            show_chords: 0,
-            mb: 0,
-            display_label: "short",
-          },
-          {
             id: "4-13",
             progression_id: 4,
             content:
               "Evidem<b>ment</b>, tu l'aimes en<b>core</b>,\nÇa <b>crè</b>ve les yeux mon dieu,\nTu l'aimes en<b>core</b>",
             position: 13,
-            show_chords: 0,
-            mb: 0,
-            display_label: "short",
-          },
-          {
-            id: "4-15",
-            progression_id: 4,
-            content: "Lalala",
-            position: 15,
             show_chords: 0,
             mb: 0,
             display_label: "short",
@@ -250,7 +268,7 @@ export const demoSongs = [
         id: 5,
         label: "Refrain 2",
         position: 4,
-        theme: "green",
+        theme: "purple",
         chords: [
           { id: 17, value: "Dm", position: 0 },
           { id: 18, value: "G", position: 1 },
@@ -262,17 +280,8 @@ export const demoSongs = [
             id: "5-6",
             progression_id: 5,
             content:
-              "Mais <b>pour</b> l'instant ferme tes yeux,\npas<b>se</b> ta main dans mes che<b>veux</b>...",
+              "Mais <b>pour</b> l'instant ferme tes yeux,\npas<b>se</b> ta main dans tes che<b>veux</b>...",
             position: 6,
-            show_chords: 0,
-            mb: 4,
-            display_label: "short",
-          },
-          {
-            id: "5-8",
-            progression_id: 5,
-            content: "Lalala",
-            position: 8,
             show_chords: 0,
             mb: 4,
             display_label: "short",
@@ -283,15 +292,6 @@ export const demoSongs = [
             content:
               "Mais <b>pour</b> l'instant ferme tes yeux,\npas<b>se</b> ta main dans mes cheveux",
             position: 14,
-            show_chords: 0,
-            mb: 4,
-            display_label: "short",
-          },
-          {
-            id: "5-16",
-            progression_id: 5,
-            content: "Siffle",
-            position: 16,
             show_chords: 0,
             mb: 4,
             display_label: "short",
