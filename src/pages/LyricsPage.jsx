@@ -62,19 +62,12 @@ export default function LyricsPage(props) {
 
   // Temporaire
   useEffect(() => {
-    const start = performance.now();
-
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        console.log(
-          "LyricsPage DOM ready:",
-          (performance.now() - start).toFixed(2),
-          "ms",
-        );
       });
     });
   }, []);
-  
+
   // ADD BLOCK
   const blocks = (song?.progressions ?? [])
     .flatMap((p) => p.lyricsBlocks || [])

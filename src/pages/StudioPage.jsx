@@ -48,20 +48,13 @@ export default function StudioPage({ toggleFullscreen }) {
   useEffect(() => {
     import("./LyricsPage");
   }, []);
-  
+
   // DATA
   useEffect(() => {
     let cancelled = false;
-    const start = performance.now();
 
     getSong(id)
-
       .then((data) => {
-        console.log(
-          "Song data loaded:",
-          (performance.now() - start).toFixed(2),
-          "ms",
-        );
         if (cancelled) return;
 
         setSong(data);

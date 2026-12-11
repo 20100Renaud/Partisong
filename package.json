@@ -4,13 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev.js",
-    "client": "vite --open",
-    "server": "npm run dev --prefix server",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
+  "dev": "node scripts/dev.js",
+  "client": "vite --open",
+  "server": "npm run dev --prefix server",
+  "build": "vite build",
+  "lint": "eslint .",
+  "preview": "npm run build && concurrently -k -n CLIENT,SERVER -c cyan,green \"npm:preview:client\" \"npm:server\"",
+  "preview:client": "vite preview --host 0.0.0.0 --open"
+},
   "dependencies": {
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
