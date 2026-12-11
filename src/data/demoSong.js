@@ -2,23 +2,21 @@ import lyricsSeed from "../../data/lyricsSeed.json";
 import { DEFAULT_GROOVE } from "../../shared/groove.js";
 
 
-function getLyricsBlock(position, progressionId) {
-  const block = lyricsSeed.find((block) => block.position === position);
 
-  if (!block) {
-    return null;
-  }
-
-  return {
-    id: `${progressionId}-${position}`,
-    progression_id: progressionId,
-    content: block.content,
-    position: block.position,
-    show_chords: block.show_chords,
-    mb: block.mb,
-    display_label: block.display_label,
-  };
+function getLyricsBlocks(progressionId) {
+  return lyricsSeed
+    .filter((block) => Number(block.progression) === progressionId)
+    .map((block) => ({
+      id: `${progressionId}-${block.position}`,
+      progression_id: progressionId,
+      content: block.content,
+      position: block.position,
+      show_chords: block.show_chords,
+      mb: block.mb,
+      display_label: block.display_label,
+    }));
 }
+
 
 export const demoSongs = [
   {
@@ -41,7 +39,7 @@ export const demoSongs = [
           { id: 3, value: "Am", position: 2 },
           { id: 4, value: "Gx2", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(0, 1)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(1),
       },
 
       {
@@ -55,7 +53,7 @@ export const demoSongs = [
           { id: 7, value: "Am", position: 2 },
           { id: 8, value: "G", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(1, 2)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(2),
       },
 
       {
@@ -69,7 +67,7 @@ export const demoSongs = [
           { id: 11, value: "Am", position: 2 },
           { id: 12, value: "G", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(2, 3)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(3),
       },
 
       {
@@ -83,7 +81,7 @@ export const demoSongs = [
           { id: 15, value: "Am", position: 2 },
           { id: 16, value: "Em", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(3, 4)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(4),
       },
 
       {
@@ -97,7 +95,7 @@ export const demoSongs = [
           { id: 19, value: "G", position: 2 },
           { id: 20, value: "GG", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(4, 5)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(5),
       },
 
       {
@@ -111,7 +109,7 @@ export const demoSongs = [
           { id: 23, value: "G", position: 2 },
           { id: 24, value: "GG", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(5, 6)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(6),
       },
 
       {
@@ -125,7 +123,7 @@ export const demoSongs = [
           { id: 27, value: "G", position: 2 },
           { id: 28, value: "GG", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(6, 7)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(7),
       },
 
       {
@@ -139,7 +137,7 @@ export const demoSongs = [
           { id: 31, value: "G", position: 2 },
           { id: 32, value: "GG", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(7, 8)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(8),
       },
 
       {
@@ -153,7 +151,7 @@ export const demoSongs = [
           { id: 35, value: "G", position: 2 },
           { id: 36, value: "GG", position: 3 },
         ],
-        lyricsBlocks: [getLyricsBlock(8, 9)].filter(Boolean),
+        lyricsBlocks: getLyricsBlocks(9),
       },
     ],
   },
